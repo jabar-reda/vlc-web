@@ -1,20 +1,20 @@
 import { safeDecode, classify } from './utils.js';
 
-// السماح فقط بروابط http/https (رفض file/javascript/...).
+// Allow only http/https sources (reject file:, javascript:, etc.).
 export function isSupportedSource(url) {
   return /^https?:\/\//i.test(url);
 }
 
-// تحويل ملف ترجمة SRT إلى صيغة WebVTT يدعمها المتصفح.
+// Convert SRT subtitle text to WebVTT format.
 export function srtToVtt(text) {
   return 'WEBVTT\n\n' + text
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
-    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2') // توقيت SRT يستخدم الفاصلة
-    .replace(/^\d+\n/gm, ''); // إزالة أرقام الـ cue الخاصة بـ SRT
+    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2') // SRT uses commas; WebVTT uses dots.
+    .replace(/^\d+\n/gm, ''); // Remove numeric cue indexes used by SRT.
 }
 
-// استخراج اسم ملف مفهوم من رابط URL (مع fallback عند فشل التحليل).
+// Derive a display name from a URL path (fallback to the full URL).
 export function entryName(url) {
   try {
     const pathname = new URL(url).pathname;
@@ -26,19 +26,19 @@ export function entryName(url) {
   }
 }
 
-// بناء عنصر قائمة تشغيل موحّد (محلي/بعيد يشتركان بنفس الشكل الأساسي).
+// Build a remote playlist/media entry with a classified type.
 export function buildEntry(url, title = '') {
   const name = title || entryName(url);
   return {
     name,
-    type: classify(name), // النوع يُستنتج من الاسم المعروض (السلوك الحالي محفوظ)
+    type: classify(name), // Classification is based on the displayed name/extension.
     url,
     file: null,
     remote: true,
   };
 }
 
-// قراءة قائمة M3U/M3U8 وإرجاع العناصر المدعومة + عدد المتخطاة.
+// Parse an M3U/M3U8 playlist and return supported entries plus skipped count.
 export function readM3U(text) {
   const entries = [];
   let skipped = 0;
@@ -48,7 +48,7 @@ export function readM3U(text) {
     const line = raw.trim();
     if (!line) continue;
 
-    // سطر EXTINF قد يحتوي عنوان العنصر التالي.
+    // EXTINF carries the title for the next media entry.
     if (line.startsWith('#EXTINF:')) {
       const comma = line.indexOf(',');
       pendingTitle = comma >= 0 ? line.slice(comma + 1).trim() : '';
@@ -56,7 +56,7 @@ export function readM3U(text) {
     }
     if (line.startsWith('#')) continue;
 
-    // نتجاهل الروابط غير المدعومة (غير http/https).
+    // Only remote http/https entries are supported.
     if (!isSupportedSource(line)) {
       skipped += 1;
       pendingTitle = '';
@@ -70,7 +70,7 @@ export function readM3U(text) {
   return { entries, skipped };
 }
 
-// قراءة قائمة PLS وإرجاع العناصر المدعومة + عدد المتخطاة.
+// Parse a PLS playlist and return supported entries plus skipped count.
 export function readPLS(text) {
   const entries = [];
   let skipped = 0;

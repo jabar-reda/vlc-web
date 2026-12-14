@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { extOf, safeDecode, classify, shortName, typeLabel, formatTime } from '../src/js/utils.js';
+import { extOf, safeDecode, classify, shortName, typeLabel, formatTime, isSupportedUrlName } from '../src/js/utils.js';
 
 test('extOf returns lowercase extension', () => {
   assert.equal(extOf('video.MP4'), '.mp4');
@@ -58,4 +58,15 @@ test('formatTime formats seconds as mm:ss or h:mm:ss', () => {
   assert.equal(formatTime(Infinity), '00:00');
   assert.equal(formatTime(59.9), '00:59'); // floors seconds
   assert.equal(formatTime(3600), '1:00:00');
+});
+
+test('isSupportedUrlName accepts known media/text names and rejects unknown extensions', () => {
+  assert.equal(isSupportedUrlName('movie.mp4'), true);
+  assert.equal(isSupportedUrlName('song.mp3'), true);
+  assert.equal(isSupportedUrlName('photo.png'), true);
+  assert.equal(isSupportedUrlName('notes.txt'), true);
+  assert.equal(isSupportedUrlName('README'), false);
+  assert.equal(isSupportedUrlName('stream'), false);
+  assert.equal(isSupportedUrlName('archive.tar.gz'), false); // last extension not supported
+  assert.equal(isSupportedUrlName('video.MKV'), true);
 });

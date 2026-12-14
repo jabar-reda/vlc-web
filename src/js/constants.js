@@ -1,4 +1,4 @@
-// امتدادات الملفات المدعومة حسب نوع الوسائط/الملف.
+// File extension patterns used to classify media items.
 export const EXT_PATTERNS = {
   video: /\.(mp4|webm|ogg|ogv|mov|mkv|avi|m4v|3gp)$/i,
   audio: /\.(mp3|wav|flac|aac|m4a|oga|opus|wma|weba)$/i,
@@ -8,7 +8,7 @@ export const EXT_PATTERNS = {
   playlist: /\.(m3u8?|pls)$/i,
 };
 
-// التسميات المعروضة للمستخدم حسب النوع.
+// Human-readable labels for each item type.
 export const TYPE_LABELS = {
   video: 'Video',
   audio: 'Audio',
@@ -18,26 +18,26 @@ export const TYPE_LABELS = {
   playlist: 'Playlist',
 };
 
-// أوضاع التكرار المتاحة بالترتيب (يُتنقَّل بينها زر Loop).
+// Playback loop modes cycled by the loop button.
 export const LOOP_MODES = ['off', 'one', 'all'];
 
-// نصوص واجهة زر التكرار لكل وضع.
+// Accessible labels for each loop mode.
 export const LOOP_LABELS = {
   off: 'Loop off',
   one: 'Loop one',
   all: 'Loop all',
 };
 
-// نقطة التوقف المستخدمة لسلوك الواجهة على الشاشات الصغيرة.
+// Breakpoint used to auto-collapse the playlist rail on small screens.
 export const RAIL_MEDIA_QUERY = '(max-width: 46rem)';
 
-// مفاتيح التخزين في localStorage.
+// localStorage keys.
 export const STORAGE_VOLUME_KEY = 'vlcweb.volume';
 export const STORAGE_POSITIONS_KEY = 'vlcweb.positions';
 
-// حدّ أقصى لعدد مواضع التشغيل المحفوظة (لتجنب نمو التخزين بلا حد).
+// Maximum number of saved resume positions.
 export const MAX_SAVED_POSITIONS = 50;
 
-// لا نحفظ/لا نسترجع الموضع إذا كان قريبًا جدًا من البداية أو النهاية.
+// Resume thresholds (seconds).
 export const RESUME_MIN_SECONDS = 3;
 export const RESUME_END_MARGIN = 5;

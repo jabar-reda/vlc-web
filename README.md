@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
   <a href="https://jabar-reda.github.io/vlc-web/"><img alt="Live demo" src="https://img.shields.io/website?url=https%3A%2F%2Fjabar-reda.github.io%2Fvlc-web%2F&label=live%20demo&style=flat-square"></a>
-  <a href="js/main.js"><img alt="JS: vanilla" src="https://img.shields.io/badge/JS-vanilla%20ES%20modules-yellow?style=flat-square"></a>
+  <a href="src/js/main.js"><img alt="JS: vanilla" src="https://img.shields.io/badge/JS-vanilla%20ES%20modules-yellow?style=flat-square"></a>
 </p>
 
 [![VLC Web screenshot](assets/screenshot.png)](https://jabar-reda.github.io/vlc-web/)
@@ -22,7 +22,7 @@
 
 ### Online (GitHub Pages)
 
-Open **https://jabar-reda.github.io/vlc-web/** in any browser. That's it — works over HTTPS from anywhere.
+Open **https://jabar-reda.github.io/vlc-web/** in any browser. That's it ? works over HTTPS from anywhere.
 
 ### Local (HTTP server)
 
@@ -38,20 +38,28 @@ Then open: `http://localhost:8000/`
 
 No dependencies, no `npm install`, no build step.
 
+## Tests
+
+Run the built-in Node tests from the project root:
+
+```bash
+node --test tests/*.test.mjs
+```
+
 ## Features
 
 | Feature | Description |
 | --- | --- |
-|  Video /  Audio | HTML5 playback of common web formats (MP4, WebM, MP3, WAV, OGG, …), with a dedicated audio view |
+|  Video /  Audio | HTML5 playback of common web formats (MP4, WebM, MP3, WAV, OGG, ?), with a dedicated audio view |
 |  Images | View PNG, JPG, GIF, WebP, SVG and more |
-|  Text | Read TXT, MD, CSV, JSON, logs… |
+|  Text | Read TXT, MD, CSV, JSON, logs? |
 |  Subtitles | Attach a `.vtt` or `.srt` file to the video that is playing |
 |  Playlists | Open `.m3u` / `.m3u8` / `.pls` files (local and remote URLs) |
-|  Remote streams | Drop or load an HTTP(S) link and stream it directly (http/https, media extension required), from the header button on touch devices |
+|  Remote streams | Drop or load an HTTP(S) link and stream it directly (http/https, supported file extension required), from the header button on touch devices |
 |  Drag & drop | Drop any number of files anywhere in the window |
 |  Playlist | Click any item to play, auto-advance, clear with one button, collapses on small screens |
 |  Shuffle /  Loop | Random order, or loop one item / the whole playlist |
-|  Transport | Play / pause, stop, previous / next, ±10s seeking |
+|  Transport | Play / pause, stop, previous / next, ?10s seeking |
 |  Volume | Volume slider with mute toggle; the level is remembered |
 |  Resume | The playback position is remembered for each item |
 |  Fullscreen | One-click fullscreen with an auto-updating icon |
@@ -75,21 +83,21 @@ Everything the browser's media stack supports is accepted by the file picker and
 - **Video**: MP4 (H.264), WebM (VP8/VP9), MKV, AVI, MOV, OGV, MPEG, M2TS, TS, FLV, WMV, 3GP and more.
 - **Audio**: MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, WMA, AIFF, MIDI, AMR and more.
 - **Images**: PNG, JPG, GIF, WebP, SVG, BMP, ICO, AVIF, TIFF, JXL.
-- **Text / data**: TXT, MD, CSV, JSON, XML, log files, and any extension — unknown files open as text.
+- **Text / data**: TXT, MD, CSV, JSON, XML, log files, and any extension ? unknown files open as text.
 - **Subtitles**: VTT and SRT, attached to the video that is playing (SRT is converted in memory).
 - **Playlists**: M3U, M3U8, PLS.
 
-> **Note**: The browser can only play what it supports natively. Rare containers such as MKV, AVI or FLAC are added to the playlist but may not decode without a codec plugin. For those, use the desktop VLC application. Dropping a link directly accepts `http(s)` only — the link is classified by its path extension, so it needs a supported media extension; other protocols are rejected with a message. Playlist entries that are not `http(s)` are skipped and reported with a count.
+> **Note**: The browser can only play what it supports natively. Rare containers such as MKV, AVI or FLAC are added to the playlist but may not decode without a codec plugin. For those, use the desktop VLC application. Dropping a link directly accepts `http(s)` only, and the URL path must end with a supported media or text extension (for example `.mp4`, `.mp3`, `.png`, `.txt`); other protocols or unknown extensions are rejected with a message. Playlist entries that are not `http(s)` are skipped and reported with a count.
 
 ## Design
 
 - Pure black & white palette with subtle grey for secondary elements.
 - Monospace typography for a technical, terminal-like feel.
-- **Lucide** line icons (https://lucide.dev) — stroke-based SVGs inlined in `index.html` that use `currentColor`, so they adapt automatically to the white-on-black theme, including inverted active states.
+- **Lucide** line icons (https://lucide.dev) ? stroke-based SVGs inlined in `index.html` that use `currentColor`, so they adapt automatically to the white-on-black theme, including inverted active states.
 
 ## Architecture
 
-The app runs as a static, no-build ES module project (zero npm dependencies). `index.html` loads `js/main.js` as the module entry point, and `main.js` acts as the composition root that wires services, DOM events, and UI callbacks.
+The app runs as a static, no-build ES module project (zero npm dependencies). `index.html` loads `src/js/main.js` as the module entry point, and `main.js` acts as the composition root that wires services, DOM events, and UI callbacks.
 
 - `PlayerService` holds playback/playlist state and behavior.
 - `ui.js` owns DOM references and rendering/sync helpers.
@@ -102,28 +110,20 @@ UI state is updated from media events (`timeupdate`, `play`/`pause`, `loadedmeta
 
 ```text
 vlc-web/
-├── index.html                # page markup + inline SVG icons
-├── style.css                 # styling (monochrome, monospace UI)
-├── js/
-│   ├── main.js               # entry point / composition root
-│   ├── player-service.js     # playback + playlist logic
-│   ├── ui.js                 # DOM references and UI rendering/sync
-│   ├── drag-drop-service.js  # drag & drop input
-│   ├── keyboard-service.js   # keyboard shortcuts
-│   ├── constants.js          # shared constants
-│   ├── utils.js              # pure helpers
-│   ├── playlist.js           # M3U/PLS/SRT-VTT helpers
-│   └── storage.js            # localStorage helpers
-├── tests/                    # Node built-in tests (node:test)
-└── assets/                   # logo, favicon, screenshot
+��� index.html                # page markup + inline SVG icons
+��� src/
+�   ��� css/
+�   �   ��� style.css         # styling (monochrome, monospace UI)
+�   ��� js/
+�       ��� main.js           # entry point / composition root
+�       ��� player-service.js # playback + playlist logic
+�       ��� ui.js             # DOM references and UI rendering/sync
+�       ��� drag-drop-service.js  # drag & drop input
+�       ��� keyboard-service.js    # keyboard shortcuts
+�       ��� constants.js      # shared constants
+�       ��� utils.js          # pure helpers
+�       ��� playlist.js       # M3U/PLS/SRT-VTT helpers
+�       ��� storage.js        # localStorage helpers
+��� tests/                    # Node built-in tests (node:test)
+��� assets/                   # logo, favicon, screenshot
 ```
-
-## Browser support
-
-- Works in modern Chrome, Edge, Firefox and Safari — desktop and mobile.
-- Requires serving over HTTP(S) because the app uses ES modules (local `file://` open is not supported).
-- Plays whatever your browser's media stack supports natively (see [Supported formats](#supported-formats)).
-
-## License
-
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.

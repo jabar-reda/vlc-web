@@ -1,5 +1,5 @@
 import { LOOP_MODES, RESUME_END_MARGIN, RESUME_MIN_SECONDS } from './constants.js';
-import { classify, typeLabel } from './utils.js';
+import { classify, isSupportedUrlName } from './utils.js';
 import {
   isSupportedSource,
   srtToVtt,
@@ -17,10 +17,10 @@ import {
 
 const noop = () => {};
 
-// الخدمة المركزية للمشغل: تدير قائمة التشغيل، العنصر الحالي، وحالة التشغيل.
+// Manages playlist state, media loading, and playback behavior.
 export class PlayerService {
   constructor(elements, uiState, callbacks = {}) {
-    // حالة قائمة التشغيل والتشغيل.
+    // Playlist and playback state.
     this.items = [];
     this.currentIndex = -1;
     this.isPlaying = false;
@@ -28,20 +28,21 @@ export class PlayerService {
     this.loopMode = 'off';
     this.uiState = uiState;
 
-    // حالة الترجمة الحالية (إن وُجدت).
+    // Subtitle state (object URL + track element).
     this.subtitleUrl = null;
     this.subtitleTrack = null;
 
-    // callbacks للواجهة (تُمرَّر من main.js لتجنب الاعتماد الدائري على ui.js).
+    // UI callbacks provided by the composition root.
     this.callbacks = {
       onPlaylistChange: callbacks.onPlaylistChange || noop,
+      onNowPlaying: callbacks.onNowPlaying || noop,
       onStatus: callbacks.onStatus || noop,
       onHideStatus: callbacks.onHideStatus || noop,
       onDurationSync: callbacks.onDurationSync || noop,
       onTransportSync: callbacks.onTransportSync || noop,
     };
 
-    // مراجع عناصر الوسائط/الواجهة التي تحتاجها الخدمة.
+    // DOM elements used by the service.
     this.video = elements.video;
     this.imageView = elements.imageView;
     this.textView = elements.textView;
@@ -49,7 +50,6 @@ export class PlayerService {
     this.audioTitle = elements.audioTitle;
     this.dropzone = elements.dropzone;
     this.placeholder = elements.placeholder;
-    this.nowPlaying = elements.nowPlaying;
     this.seekbar = elements.seekbar;
     this.currentTimeEl = elements.currentTime;
     this.totalTimeEl = elements.totalTime;
@@ -57,7 +57,7 @@ export class PlayerService {
     this.setupEventListeners();
   }
 
-  // ربط أحداث عنصر الفيديو/الصورة بتحديث الحالة الداخلية.
+  // Keep internal playback state in sync with media events.
   setupEventListeners() {
     this.video.addEventListener('play', () => this.isPlaying = true);
     this.video.addEventListener('pause', () => this.isPlaying = false);
@@ -66,7 +66,7 @@ export class PlayerService {
     this.imageView.addEventListener('error', () => this.handleImageError());
   }
 
-  // تحميل عنصر من قائمة التشغيل حسب الفهرس.
+  // Load and display a playlist item by index.
   loadItem(index) {
     this.uiState.isSeeking = false;
     if (index < 0 || index >= this.items.length) return;
@@ -79,7 +79,7 @@ export class PlayerService {
     this.callbacks.onHideStatus();
     this.hideAllMedia();
 
-    // اختيار مسار العرض حسب نوع الملف.
+    // Show the appropriate viewer for the item type.
     if (item.type === 'video' || item.type === 'audio') {
       if (item.type === 'audio') {
         this.audioTitle.textContent = item.name;
@@ -97,7 +97,7 @@ export class PlayerService {
       this.video.load();
       this.resetSeekUI();
     } else {
-      // ملف نصي/غير وسائط: نعرضه في عارض النص.
+      // Text/unknown: render the file contents in the text view.
       this.textView.style.display = 'block';
       this.video.removeAttribute('src');
       this.video.load();
@@ -105,17 +105,12 @@ export class PlayerService {
       this.loadTextFile(item);
     }
 
-    // تحديث عنوان "يعمل الآن".
-    this.nowPlaying.textContent = '';
-    const typeSpan = document.createElement('span');
-    typeSpan.className = 't';
-    typeSpan.textContent = typeLabel(item.type);
-    this.nowPlaying.appendChild(typeSpan);
-    this.nowPlaying.appendChild(document.createTextNode(` \u2013 ${item.name}`));
+    // Update the "Now playing" label.
+    this.callbacks.onNowPlaying(item);
     this.callbacks.onPlaylistChange();
   }
 
-  // إذا كان "فيديو" بلا أبعاد مرئية، نعامله كصوت (واجهة الغلاف الصوتي).
+  // Show the audio view when a "video" file has no video track.
   showAudioIfNoPicture() {
     if (this.video.videoWidth > 0) return;
     const item = this.items[this.currentIndex];
@@ -125,7 +120,7 @@ export class PlayerService {
     this.audioView.style.display = 'flex';
   }
 
-  // إخفاء كل عارضات الوسائط وإيقاف الفيديو.
+  // Hide all media views and pause playback.
   hideAllMedia() {
     this.video.pause();
     this.video.style.display = 'none';
@@ -135,7 +130,7 @@ export class PlayerService {
     this.placeholder.style.display = 'none';
   }
 
-  // إعادة ضبط واجهة شريط التقدم عند عدم وجود مدة زمنية.
+  // Reset seek/time UI for non-time-based media.
   resetSeekUI() {
     this.seekbar.value = '0';
     this.seekbar.style.setProperty('--progress', '0%');
@@ -143,7 +138,7 @@ export class PlayerService {
     this.totalTimeEl.textContent = '--:--';
   }
 
-  // تشغيل/إيقاف مؤقت للعنصر الحالي (فيديو/صوت فقط).
+  // Toggle play/pause for the current video or audio item.
   playPause() {
     const item = this.items[this.currentIndex];
     if (!item || (item.type !== 'video' && item.type !== 'audio')) return;
@@ -154,14 +149,14 @@ export class PlayerService {
     }
   }
 
-  // إيقاف التشغيل وإرجاع المؤشر للبداية.
+  // Stop playback and reset the media position.
   stop() {
     this.video.pause();
     this.video.currentTime = 0;
     this.isPlaying = false;
   }
 
-  // تفريغ مصدر الفيديو الحالي وتنظيف الترجمة.
+  // Stop playback and clear the current media source.
   unload() {
     this.stop();
     this.clearSubtitle();
@@ -169,7 +164,7 @@ export class PlayerService {
     this.video.load();
   }
 
-  // إرفاق ملف ترجمة (SRT يتم تحويله إلى VTT).
+  // Attach a subtitle file (.vtt or .srt converted to .vtt).
   async attachSubtitle(file) {
     this.clearSubtitle();
 
@@ -204,7 +199,7 @@ export class PlayerService {
     }
   }
 
-  // إزالة الترجمة الحالية وتحرير الـ Object URL.
+  // Remove the current subtitle track and revoke its object URL.
   clearSubtitle() {
     if (this.subtitleTrack) {
       this.subtitleTrack.remove();
@@ -216,7 +211,7 @@ export class PlayerService {
     }
   }
 
-  // حفظ موضع التشغيل الحالي للعنصر (إن كان مناسبًا للحفظ).
+  // Persist the current playback position for resumable media.
   saveCurrentPosition() {
     const item = this.items[this.currentIndex];
     if (!item || (item.type !== 'video' && item.type !== 'audio')) return;
@@ -227,7 +222,7 @@ export class PlayerService {
     savePosition(item, Math.floor(time));
   }
 
-  // استرجاع موضع التشغيل المحفوظ بعد تحميل بيانات الوسائط.
+  // Restore a saved playback position when appropriate.
   restorePosition() {
     const item = this.items[this.currentIndex];
     if (!item || (item.type !== 'video' && item.type !== 'audio')) return;
@@ -238,7 +233,7 @@ export class PlayerService {
     this.video.currentTime = saved;
   }
 
-  // اختيار فهرس عشوائي مختلف عن الحالي (إن أمكن).
+  // Pick a random playlist index different from the current one.
   randomIndex() {
     if (this.items.length === 1) return this.currentIndex;
     let idx;
@@ -247,7 +242,7 @@ export class PlayerService {
     return idx;
   }
 
-  // الانتقال إلى العنصر التالي.
+  // Play the next item (or a random one when shuffle is on).
   next() {
     if (!this.items.length) return;
     let idx;
@@ -259,7 +254,7 @@ export class PlayerService {
     this.loadItem(idx);
   }
 
-  // الانتقال إلى العنصر السابق.
+  // Play the previous item (or a random one when shuffle is on).
   prev() {
     if (!this.items.length) return;
     let idx;
@@ -271,49 +266,49 @@ export class PlayerService {
     this.loadItem(idx);
   }
 
-  // ترجيع 10 ثوانٍ.
+  // Seek backward by 10 seconds.
   rewind() {
     this.video.currentTime = Math.max(0, this.video.currentTime - 10);
   }
 
-  // تقديم 10 ثوانٍ.
+  // Seek forward by 10 seconds.
   forward() {
     this.video.currentTime = Math.min(this.video.duration || Infinity, this.video.currentTime + 10);
   }
 
-  // تبديل وضع الخلط.
+  // Toggle shuffle mode.
   toggleShuffle() {
     this.isShuffled = !this.isShuffled;
   }
 
-  // تدوير وضع التكرار (off -> one -> all).
+  // Cycle loop mode: off -> one -> all.
   cycleLoop() {
     const nextMode = LOOP_MODES[(LOOP_MODES.indexOf(this.loopMode) + 1) % LOOP_MODES.length];
     this.loopMode = nextMode;
   }
 
-  // كتم/إلغاء كتم الصوت.
+  // Toggle mute.
   toggleMute() {
     this.video.muted = !this.video.muted;
   }
 
-  // ضبط مستوى الصوت (0..1) وإلغاء الكتم عند التغيير اليدوي.
+  // Set volume (0..1) and unmute.
   setVolume(volume) {
     this.video.volume = Math.max(0, Math.min(1, volume));
     this.video.muted = false;
   }
 
-  // إرجاع مستوى الصوت الفعلي للواجهة (0 عند الكتم).
+  // Return the effective volume (0 when muted).
   getVolume() {
     return this.video.muted ? 0 : this.video.volume;
   }
 
-  // هل الصوت مكتوم فعليًا أو صفري؟
+  // True when audio is muted or volume is zero.
   getIsMuted() {
     return this.video.muted || this.video.volume === 0;
   }
 
-  // إضافة ملفات محلية/قوائم تشغيل/ترجمات من FileList.
+  // Add local files (media, playlists, subtitles) to the playlist.
   async addFiles(files) {
     const entries = [];
     const subtitleFiles = [];
@@ -322,7 +317,7 @@ export class PlayerService {
     for (const file of Array.from(files)) {
       const type = classify(file.name);
 
-      // ملاحظة: السلوك الحالي محفوظ كما كان (يفحص 'sub' وليس 'subtitle').
+      // Subtitle files are attached to the currently playing video.
       if (type === 'sub') {
         subtitleFiles.push(file);
         continue;
@@ -367,7 +362,7 @@ export class PlayerService {
       });
     }
 
-    // إرفاق ملف ترجمة واحد إن وُجد وكان العنصر الحالي فيديو.
+    // Attach the first subtitle to the currently playing video, if any.
     if (subtitleFiles.length) {
       const current = this.items[this.currentIndex];
       if (current && current.type === 'video') {
@@ -381,7 +376,7 @@ export class PlayerService {
     }
   }
 
-  // إضافة رابط http/https إلى قائمة التشغيل وتشغيله.
+  // Add a remote http/https URL to the playlist and play it.
   addUrl(url) {
     const trimmed = (url || '').trim();
     if (!isSupportedSource(trimmed)) {
@@ -392,20 +387,27 @@ export class PlayerService {
       return false;
     }
     const fileName = entryName(trimmed);
+    if (!isSupportedUrlName(fileName)) {
+      this.callbacks.onStatus({
+        title: 'Link not supported',
+        detail: 'Use a direct http/https link to a supported media or text file (for example .mp4, .mp3, .png, .txt).',
+      });
+      return false;
+    }
     const item = { name: fileName, type: classify(fileName), remote: true, url: trimmed };
     this.items.push(item);
     this.loadItem(this.items.length - 1);
     return true;
   }
 
-  // مسح قائمة التشغيل وتحرير Object URLs المحلية.
+  // Clear the playlist and release local object URLs.
   clearPlaylist() {
     this.items.forEach(item => {
       if (item.url && !item.remote) URL.revokeObjectURL(item.url);
     });
     this.items = [];
     this.currentIndex = -1;
-    this.nowPlaying.textContent = 'No file loaded';
+    this.callbacks.onNowPlaying(null);
     this.unload();
     this.hideAllMedia();
     this.callbacks.onHideStatus();
@@ -413,17 +415,47 @@ export class PlayerService {
     this.callbacks.onPlaylistChange();
   }
 
-  // تحميل محتوى ملف نصي وعرضه.
+  // Fetch and display a text file's contents.
   async loadTextFile(item) {
+    const MAX_TEXT_BYTES = 2 * 1024 * 1024; // 2 MB safety limit
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 10000) : null;
+
     try {
-      const res = await fetch(item.url);
-      this.textView.textContent = await res.text();
+      const options = controller ? { signal: controller.signal } : undefined;
+      const res = await fetch(item.url, options);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const contentLength = res.headers.get('content-length');
+      if (contentLength && Number(contentLength) > MAX_TEXT_BYTES) {
+        throw new Error('File is too large to display as text');
+      }
+
+      const text = await res.text();
+      if (text.length > MAX_TEXT_BYTES) {
+        throw new Error('File is too large to display as text');
+      }
+
+      this.textView.textContent = text;
     } catch (e) {
       this.textView.textContent = `Could not read file: ${item.name}`;
+      const detail = e && e.name === 'AbortError'
+        ? 'The request timed out.'
+        : (e && e.message === 'File is too large to display as text'
+          ? 'The file is larger than 2 MB and was not loaded as text.'
+          : 'The file could not be loaded.');
+      this.callbacks.onStatus({
+        title: 'Could not read the text file',
+        detail,
+      });
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
 
-  // عند انتهاء الوسائط: احترام وضع التكرار ثم الانتقال/الإيقاف.
+  // Handle end-of-media: loop, advance, or stop at the last item.
   handleEnded() {
     const item = this.items[this.currentIndex];
     if (item) removeSavedPosition(item);
@@ -444,7 +476,7 @@ export class PlayerService {
     this.next();
   }
 
-  // معالجة خطأ تشغيل الفيديو/الصوت.
+  // Handle video/audio decode/load errors.
   handleError() {
     const item = this.items[this.currentIndex];
     if (!item || (item.type !== 'video' && item.type !== 'audio')) return;
@@ -457,9 +489,12 @@ export class PlayerService {
     });
   }
 
-  // معالجة خطأ تحميل الصورة.
+  // Handle image load errors.
   handleImageError() {
     if (!this.imageView.getAttribute('src')) return;
+    this.imageView.style.display = 'none';
+    this.imageView.removeAttribute('src');
+    this.placeholder.style.display = 'flex';
     this.callbacks.onStatus({
       title: 'This image cannot be shown',
       detail: 'The file may be corrupted or use a format the browser cannot display.',

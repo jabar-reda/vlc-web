@@ -1,17 +1,17 @@
 import { EXT_PATTERNS, TYPE_LABELS } from './constants.js';
 
-// استخراج الامتداد من اسم الملف (بصيغة lowercase).
+// Return the lowercase file extension (including the dot), or '' when missing.
 export function extOf(name) {
   const i = name.lastIndexOf('.');
   return i === -1 ? '' : name.slice(i).toLowerCase();
 }
 
-// فك ترميز URI بشكل آمن؛ عند الفشل نُرجع النص الأصلي.
+// Decode URI components safely; return the original string on failure.
 export function safeDecode(str) {
   try { return decodeURIComponent(str); } catch (e) { return str; }
 }
 
-// تحديد نوع العنصر بناءً على امتداد الاسم.
+// Classify a file name into a media/text/subtitle/playlist type.
 export function classify(name) {
   const ext = extOf(name);
   if (EXT_PATTERNS.video.test(ext)) return 'video';
@@ -22,17 +22,26 @@ export function classify(name) {
   return 'text';
 }
 
-// اختصار اسم طويل للعرض في القائمة مع الحفاظ على حد أقصى.
+// True when the file name has a recognized extension that can be opened directly.
+export function isSupportedUrlName(name) {
+  const ext = extOf(name);
+  return EXT_PATTERNS.video.test(ext)
+    || EXT_PATTERNS.audio.test(ext)
+    || EXT_PATTERNS.image.test(ext)
+    || EXT_PATTERNS.text.test(ext);
+}
+
+// Shorten a long file name for display.
 export function shortName(name, maxLength = 40) {
   return name.length > maxLength ? name.slice(0, maxLength - 1) + '\u2026' : name;
 }
 
-// تحويل نوع داخلي إلى تسمية عرض للمستخدم.
+// Return a human-readable label for a classified type.
 export function typeLabel(type) {
   return TYPE_LABELS[type] || 'Text';
 }
 
-// تنسيق الزمن بالثواني إلى mm:ss أو h:mm:ss.
+// Format seconds as mm:ss or h:mm:ss.
 export function formatTime(sec) {
   if (!isFinite(sec) || sec < 0) return '00:00';
   const h = Math.floor(sec / 3600);

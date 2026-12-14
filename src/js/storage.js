@@ -6,7 +6,7 @@ import {
   RESUME_END_MARGIN,
 } from './constants.js';
 
-// قراءة قيمة من localStorage مع حماية من أخطاء المتصفح/الخصوصية.
+// Read from localStorage safely (returns null when unavailable).
 function readStorage(key) {
   try {
     return localStorage.getItem(key);
@@ -15,21 +15,21 @@ function readStorage(key) {
   }
 }
 
-// كتابة قيمة إلى localStorage مع تجاهل الأخطاء بدل كسر التطبيق.
+// Write to localStorage safely (no-op when unavailable).
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, value);
   } catch (e) {}
 }
 
-// مفتاح فريد للعنصر: رابط للملفات البعيدة، أو اسم+حجم للملفات المحلية.
+// Build a stable storage key for a playlist item.
 export function itemKey(item) {
   if (item.remote) return `url:${item.url}`;
   const size = item.file && typeof item.file.size === 'number' ? item.file.size : 0;
   return `file:${item.name}:${size}`;
 }
 
-// قراءة خريطة مواضع التشغيل المحفوظة.
+// Read saved resume positions from localStorage.
 export function readSavedPositions() {
   const raw = readStorage(STORAGE_POSITIONS_KEY);
   if (!raw) return {};
@@ -41,7 +41,7 @@ export function readSavedPositions() {
   }
 }
 
-// حفظ موضع التشغيل للعنصر (مع تجاهل المواضع القريبة جدًا من البداية/النهاية).
+// Save a resume position, or remove it when too close to start/end.
 export function savePosition(item, seconds) {
   const duration = Number.isFinite(item.duration) ? item.duration : 0;
   const tooEarly = seconds < RESUME_MIN_SECONDS;
@@ -54,7 +54,7 @@ export function savePosition(item, seconds) {
   const positions = readSavedPositions();
   positions[itemKey(item)] = { t: Math.floor(seconds), at: Date.now() };
 
-  // عند تجاوز الحد الأقصى، نحذف الأقدم (حسب at).
+  // Keep only the most recent positions when the limit is exceeded.
   const keys = Object.keys(positions);
   if (keys.length > MAX_SAVED_POSITIONS) {
     keys
@@ -66,7 +66,7 @@ export function savePosition(item, seconds) {
   writeStorage(STORAGE_POSITIONS_KEY, JSON.stringify(positions));
 }
 
-// حذف موضع محفوظ لعنصر محدد.
+// Remove a saved resume position for an item.
 export function removeSavedPosition(item) {
   const positions = readSavedPositions();
   const key = itemKey(item);
@@ -75,7 +75,7 @@ export function removeSavedPosition(item) {
   writeStorage(STORAGE_POSITIONS_KEY, JSON.stringify(positions));
 }
 
-// قراءة مستوى الصوت المحفوظ (0..100) مع التحقق من صحة القيمة.
+// Read the saved volume (0..100), or null when missing/invalid.
 export function readSavedVolume() {
   const raw = readStorage(STORAGE_VOLUME_KEY);
   if (raw === null) return null;
@@ -84,7 +84,7 @@ export function readSavedVolume() {
   return value;
 }
 
-// حفظ مستوى الصوت بعد تقليمه إلى المجال 0..100.
+// Persist volume as an integer percentage in the 0..100 range.
 export function saveVolume(percent) {
   if (!Number.isFinite(percent)) return;
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));

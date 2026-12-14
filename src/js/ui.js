@@ -1,10 +1,10 @@
 import { LOOP_LABELS, RAIL_MEDIA_QUERY } from './constants.js';
 import { shortName, typeLabel, formatTime } from './utils.js';
 
-// عنصر التطبيق الجذر (يُستخدم لحالات CSS مثل rail-collapsed/is-dragging).
+// Root app element (used for CSS state classes like rail-collapsed/is-dragging).
 export const appEl = document.getElementById('app');
 
-// مراجع عناصر DOM المستخدمة عبر التطبيق.
+// Cached DOM references used by the UI and composition root.
 export const elements = {
   video: document.getElementById('video'),
   imageView: document.getElementById('imageView'),
@@ -44,13 +44,28 @@ export const elements = {
   count: document.getElementById('count'),
 };
 
-// طي/فتح لوحة القائمة الجانبية وتحديث حالة زر الوصولية.
+// Collapse/expand the playlist rail (mobile layout).
 export function setRailCollapsed(isCollapsed) {
   appEl.classList.toggle('rail-collapsed', isCollapsed);
   elements.railToggle.setAttribute('aria-expanded', String(!isCollapsed));
 }
 
-// عرض رسالة حالة/خطأ داخل منطقة العرض.
+// Update the "Now playing" label.
+export function setNowPlaying(item) {
+  elements.nowPlaying.textContent = '';
+  if (!item) {
+    elements.nowPlaying.textContent = 'No file loaded';
+    return;
+  }
+
+  const typeSpan = document.createElement('span');
+  typeSpan.className = 't';
+  typeSpan.textContent = typeLabel(item.type);
+  elements.nowPlaying.appendChild(typeSpan);
+  elements.nowPlaying.appendChild(document.createTextNode(` \u2013 ${item.name}`));
+}
+
+// Show a status/error message with an optional action button.
 export function showStatus({ title, detail = '', actionLabel = '', onAction = null, tone = 'error' }) {
   elements.status.hidden = false;
   elements.status.dataset.tone = tone;
@@ -62,13 +77,13 @@ export function showStatus({ title, detail = '', actionLabel = '', onAction = nu
   elements.statusAction.onclick = actionLabel && onAction ? onAction : null;
 }
 
-// إخفاء رسالة الحالة الحالية.
+// Hide the status message.
 export function hideStatus() {
   elements.status.hidden = true;
   elements.statusAction.onclick = null;
 }
 
-// مزامنة واجهة المدة الزمنية مع بيانات الفيديو.
+// Sync seekbar bounds and total time with the current media duration.
 export function syncDurationUI() {
   const duration = elements.video.duration;
   const isKnown = isFinite(duration) && duration > 0;
@@ -88,7 +103,7 @@ export function syncDurationUI() {
   syncSeekProgress();
 }
 
-// تحديث شريط التقدم (النسبة المئوية) حسب موضع seek الحالي.
+// Update the seekbar progress fill based on the current value.
 export function syncSeekProgress() {
   const max = parseFloat(elements.seekbar.max);
   const value = parseFloat(elements.seekbar.value);
@@ -96,14 +111,14 @@ export function syncSeekProgress() {
   elements.seekbar.style.setProperty('--progress', `${percent}%`);
 }
 
-// تحديث حالة كتم الصوت في الواجهة.
+// Update the mute button/icon state.
 export function updateMuteState(playerService) {
   const muted = playerService.getIsMuted();
   elements.volumeBtn.classList.toggle('is-muted', muted);
   elements.volumeBar.classList.toggle('is-muted', muted);
 }
 
-// مزامنة أزرار التشغيل/الصوت/التكرار/الخلط مع حالة المشغل.
+// Sync transport buttons and toggles with the current player state.
 export function syncTransportUI(playerService) {
   const isPlaying = !elements.video.paused;
   elements.playBtn.classList.toggle('is-playing', isPlaying);
@@ -127,7 +142,7 @@ export function syncTransportUI(playerService) {
   elements.loopBtn.title = LOOP_LABELS[playerService.loopMode];
 }
 
-// إعادة بناء قائمة التشغيل في DOM وفق حالة PlayerService الحالية.
+// Render the playlist and wire item selection.
 export function renderPlaylist(playerService) {
   elements.playlistEl.textContent = '';
   playerService.items.forEach((item, index) => {
@@ -160,7 +175,7 @@ export function renderPlaylist(playerService) {
     row.appendChild(tag);
     row.addEventListener('click', () => {
       playerService.loadItem(index);
-      // على الشاشات الصغيرة نُغلق القائمة بعد الاختيار.
+      // Auto-collapse the rail on small screens after selection.
       if (window.matchMedia(RAIL_MEDIA_QUERY).matches) setRailCollapsed(true);
     });
     li.appendChild(row);

@@ -1,12 +1,12 @@
-// خدمة السحب والإفلات: تقبل ملفات محلية أو رابط URI وتحوّلها إلى عناصر تشغيل.
+// Handles drag-and-drop of files and URI links into the player.
 export class DragDropService {
   constructor(dropzone, playerService, app) {
     this.dropzone = dropzone;
     this.playerService = playerService;
     this.app = app;
-    this.dragDepth = 0; // عداد لتعقب دخول/خروج drag عبر عناصر متداخلة
+    this.dragDepth = 0; // Track nested dragenter/dragleave events.
 
-    // تمييز حالة السحب على مستوى التطبيق.
+    // Show the global drag overlay for accepted drags.
     document.addEventListener('dragenter', (e) => {
       if (!this.acceptsDrag(e)) return;
       e.preventDefault();
@@ -26,7 +26,7 @@ export class DragDropService {
       if (this.dragDepth === 0) this.app.classList.remove('is-dragging');
     });
 
-    // إسقاط الملفات/الروابط على أي مكان في الصفحة.
+    // Handle files/links dropped anywhere on the page.
     document.addEventListener('drop', (e) => {
       if (!this.acceptsDrag(e)) return;
       e.preventDefault();
@@ -34,12 +34,12 @@ export class DragDropService {
       this.handleDrop(e.dataTransfer);
     });
 
-    // تنظيف الحالة عند انتهاء السحب أو فقدان التركيز.
+    // Reset drag state when the drag ends or the window loses focus.
     ['dragend', 'blur'].forEach((eventName) => {
       window.addEventListener(eventName, () => this.resetDragState());
     });
 
-    // تمييز منطقة الإسقاط نفسها.
+    // Keep the dropzone highlight in sync.
     dropzone.addEventListener('dragenter', (e) => {
       if (!this.acceptsDrag(e)) return;
       e.preventDefault();
@@ -59,7 +59,7 @@ export class DragDropService {
     dropzone.addEventListener('drop', () => dropzone.classList.remove('dragover'));
   }
 
-  // تحديد ما إذا كان حدث السحب يحتوي ملفات أو رابطًا قابلاً للمعالجة.
+  // Accept file drags, or URI drags when the target is not a text input.
   acceptsDrag(event) {
     const data = event.dataTransfer;
     if (!data) return false;
@@ -69,19 +69,19 @@ export class DragDropService {
     return !this.isTextEntry(event.target);
   }
 
-  // عدم اعتراض السحب داخل حقول الإدخال النصية.
+  // True when the drag target is an editable text field.
   isTextEntry(target) {
     return target instanceof Element && target.closest('input, textarea, [contenteditable="true"]') !== null;
   }
 
-  // إعادة حالة السحب إلى الوضع الافتراضي.
+  // Clear drag depth and visual drag classes.
   resetDragState() {
     this.dragDepth = 0;
     this.app.classList.remove('is-dragging');
     this.dropzone.classList.remove('dragover');
   }
 
-  // معالجة البيانات المُسقطة: ملفات أولًا، ثم روابط نصية.
+  // Prefer dropped files; fall back to the first dropped URI.
   handleDrop(dataTransfer) {
     if (!dataTransfer) return;
 

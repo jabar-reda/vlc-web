@@ -1,11 +1,15 @@
-// خدمة اختصارات لوحة المفاتيح للتحكم بالمشغل.
+// Handles global keyboard shortcuts for playback.
 export class KeyboardService {
   constructor(playerService) {
     document.addEventListener('keydown', e => {
-      // تجاهل الكتابة داخل حقول الإدخال.
-      if (e.target.tagName === 'INPUT') return;
-      // ترك مسافة/Enter لسلوك الأزرار الافتراضي عند التركيز على زر.
-      if (e.target instanceof Element && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+      // Ignore shortcuts while typing in editable fields.
+      const target = e.target;
+      if (target instanceof HTMLElement) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
+      }
+      // Let focused buttons handle Space/Enter natively.
+      if (target instanceof Element && target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
 
       switch (e.key) {
         case ' ':
@@ -50,7 +54,7 @@ export class KeyboardService {
     });
   }
 
-  // تبديل وضع ملء الشاشة على مستوى الصفحة.
+  // Toggle fullscreen for the document.
   toggleFullscreen() {
     if (document.fullscreenElement) {
       document.exitFullscreen();

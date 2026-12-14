@@ -7,6 +7,7 @@ import {
   appEl,
   elements,
   setRailCollapsed,
+  setNowPlaying,
   showStatus,
   hideStatus,
   syncDurationUI,
@@ -16,12 +17,12 @@ import {
   renderPlaylist,
 } from './ui.js';
 
-// حالة واجهة مشتركة بسيطة (تُمرَّر للخدمات عند الحاجة).
+// Shared UI state that is read by services during media updates.
 const uiState = {
-  isSeeking: false, // منع تحديث شريط التقدم أثناء سحب المستخدم له
+  isSeeking: false, // Prevents timeupdate from fighting the seek slider.
 };
 
-// إنشاء خدمة المشغل وربطها بعناصر DOM + callbacks للواجهة.
+// Wire the player service to DOM elements and UI callbacks.
 const playerService = new PlayerService(
   {
     video: elements.video,
@@ -39,6 +40,7 @@ const playerService = new PlayerService(
   uiState,
   {
     onPlaylistChange: () => renderPlaylist(playerService),
+    onNowPlaying: setNowPlaying,
     onStatus: showStatus,
     onHideStatus: hideStatus,
     onDurationSync: syncDurationUI,
@@ -46,25 +48,25 @@ const playerService = new PlayerService(
   },
 );
 
-// استرجاع مستوى الصوت المحفوظ (إن وجد).
+// Restore the saved volume (if any).
 const savedVolume = readSavedVolume();
 if (savedVolume !== null) {
   playerService.setVolume(savedVolume / 100);
 }
 
-// تفعيل خدمات السحب/الإفلات والاختصارات.
+// Initialize input handlers.
 new DragDropService(elements.dropzone, playerService, appEl);
 new KeyboardService(playerService);
 
-// زر طي/فتح قائمة التشغيل.
+// Playlist rail toggle (mobile).
 elements.railToggle.addEventListener('click', () => {
   setRailCollapsed(!appEl.classList.contains('rail-collapsed'));
 });
 
-// فتح منتقي الملفات.
+// Open the file picker.
 elements.openBtn.addEventListener('click', () => elements.fileInput.click());
 
-// فتح/إغلاق نموذج إضافة الرابط مع تحديث حالة الوصولية.
+// Show/hide the remote-link form.
 function setLinkFormOpen(isOpen) {
   elements.linkForm.hidden = !isOpen;
   elements.addLinkBtn.setAttribute('aria-expanded', String(isOpen));
@@ -81,7 +83,7 @@ elements.addLinkBtn.addEventListener('click', () => {
   setLinkFormOpen(elements.linkForm.hidden);
 });
 
-// إضافة رابط وسائط من المستخدم.
+// Submit a remote media link.
 elements.linkForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const value = elements.linkInput.value.trim();
@@ -96,11 +98,11 @@ elements.linkForm.addEventListener('submit', (e) => {
   }
   elements.linkInput.setAttribute('aria-invalid', 'true');
   elements.linkError.hidden = false;
-  elements.linkError.textContent = 'Only http and https links can be opened.';
+  elements.linkError.textContent = 'Use a direct http/https link to a supported media or text file.';
   elements.linkInput.focus();
 });
 
-// إغلاق نموذج الرابط بمفتاح Escape.
+// Close the link form with Escape.
 elements.linkForm.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   e.preventDefault();
@@ -108,16 +110,16 @@ elements.linkForm.addEventListener('keydown', (e) => {
   setLinkFormOpen(false);
 });
 
-// تحميل ملفات محلية مختارة من المستخدم.
+// Load files selected from the file picker.
 elements.fileInput.addEventListener('change', async (e) => {
   const target = e.target;
   if (target.files && target.files.length) {
     await playerService.addFiles(target.files);
-    target.value = ''; // السماح بإعادة اختيار نفس الملف لاحقًا
+    target.value = ''; // Allow selecting the same file again.
   }
 });
 
-// أزرار التحكم الأساسية.
+// Transport controls.
 elements.clearAll.addEventListener('click', () => playerService.clearPlaylist());
 elements.prevBtn.addEventListener('click', () => playerService.prev());
 elements.rewindBtn.addEventListener('click', () => playerService.rewind());
@@ -126,7 +128,7 @@ elements.stopBtn.addEventListener('click', () => playerService.stop());
 elements.forwardBtn.addEventListener('click', () => playerService.forward());
 elements.nextBtn.addEventListener('click', () => playerService.next());
 
-// تتبع سحب شريط التقدم لتجنب قفز المؤشر أثناء السحب.
+// Track seek-slider interaction so timeupdate does not override it.
 elements.seekbar.addEventListener('pointerdown', (e) => {
   uiState.isSeeking = true;
   elements.seekbar.setPointerCapture(e.pointerId);
@@ -136,7 +138,7 @@ elements.seekbar.addEventListener('pointercancel', () => { uiState.isSeeking = f
 elements.seekbar.addEventListener('change', () => { uiState.isSeeking = false; });
 window.addEventListener('pointerup', () => { uiState.isSeeking = false; });
 
-// تحديث موضع التشغيل عند سحب/تغيير شريط التقدم.
+// Seek while the slider is being moved.
 elements.seekbar.addEventListener('input', () => {
   if (elements.video.duration && !isNaN(elements.video.duration)) {
     elements.video.currentTime = parseFloat(elements.seekbar.value);
@@ -144,7 +146,7 @@ elements.seekbar.addEventListener('input', () => {
   syncSeekProgress();
 });
 
-// عدّاد خفيف لحفظ موضع التشغيل دوريًا أثناء التشغيل.
+// Keep time/progress UI in sync and periodically persist the resume position.
 let positionTick = 0;
 
 elements.video.addEventListener('timeupdate', () => {
@@ -157,7 +159,7 @@ elements.video.addEventListener('timeupdate', () => {
   syncSeekProgress();
 });
 
-// عند جاهزية بيانات الوسائط: تحديث المدة واسترجاع الموضع وعرض واجهة الصوت عند الحاجة.
+// When media metadata loads, sync duration, restore position, and detect audio-only video.
 elements.video.addEventListener('loadedmetadata', () => {
   syncDurationUI();
   playerService.restorePosition();
@@ -174,7 +176,7 @@ elements.video.addEventListener('volumechange', () => {
   saveVolume(elements.video.volume * 100);
 });
 
-// التحكم بالصوت.
+// Volume controls.
 elements.volumeBar.addEventListener('input', () => {
   const volume = parseFloat(elements.volumeBar.value) / 100;
   elements.volumeBar.style.setProperty('--vol', `${elements.volumeBar.value}%`);
@@ -187,7 +189,7 @@ elements.volumeBtn.addEventListener('click', () => {
   updateMuteState(playerService);
 });
 
-// ملء الشاشة.
+// Fullscreen toggle.
 elements.fullscreenBtn.addEventListener('click', () => {
   if (document.fullscreenElement) {
     document.exitFullscreen();
@@ -200,7 +202,7 @@ document.addEventListener('fullscreenchange', () => {
   elements.fullscreenBtn.classList.toggle('is-fullscreen', !!document.fullscreenElement);
 });
 
-// أوضاع التشغيل (خلط/تكرار).
+// Shuffle/loop controls.
 elements.shuffleBtn.addEventListener('click', () => {
   playerService.toggleShuffle();
   elements.shuffleBtn.classList.toggle('active', playerService.isShuffled);
@@ -211,7 +213,7 @@ elements.loopBtn.addEventListener('click', () => {
   syncTransportUI(playerService);
 });
 
-// حفظ الحالة وتنظيف Object URLs قبل مغادرة الصفحة.
+// Persist state and release local object URLs on unload.
 window.addEventListener('beforeunload', () => {
   playerService.saveCurrentPosition();
   saveVolume(elements.video.volume * 100);
@@ -223,5 +225,5 @@ window.addEventListener('beforeunload', () => {
   });
 });
 
-// تهيئة الواجهة عند التحميل.
+// Initial UI sync.
 syncTransportUI(playerService);
