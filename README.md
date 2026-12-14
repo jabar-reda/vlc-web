@@ -11,16 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
   <a href="https://jabar-reda.github.io/vlc-web/"><img alt="Live demo" src="https://img.shields.io/website?url=https%3A%2F%2Fjabar-reda.github.io%2Fvlc-web%2F&label=live%20demo&style=flat-square"></a>
-  <a href="app.js"><img alt="JS: vanilla" src="https://img.shields.io/badge/JS-vanilla%20zero%20deps-yellow?style=flat-square"></a>
-</p>
-
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="READMEs/README.ar.md">العربية</a> |
-  <a href="READMEs/README.fr.md">Français</a> |
-  <a href="READMEs/README.es.md">Español</a> |
-  <a href="READMEs/README.de.md">Deutsch</a> |
-  <a href="READMEs/README.zh.md">中文</a>
+  <a href="js/main.js"><img alt="JS: vanilla" src="https://img.shields.io/badge/JS-vanilla%20ES%20modules-yellow?style=flat-square"></a>
 </p>
 
 [![VLC Web screenshot](assets/screenshot.png)](https://jabar-reda.github.io/vlc-web/)
@@ -29,13 +20,23 @@
 
 ## How to use
 
-###  Online (GitHub Pages)
+### Online (GitHub Pages)
 
 Open **https://jabar-reda.github.io/vlc-web/** in any browser. That's it — works over HTTPS from anywhere.
 
-###  Local (file://)
+### Local (HTTP server)
 
-Double-click `index.html` (or open it in any browser via `file://`). No dependencies, no `npm install`, no build step.
+The app uses ES modules, so it must be served over HTTP (opening `index.html` directly via `file://` will not work).
+
+From the project root:
+
+```bash
+python -m http.server 8000
+```
+
+Then open: `http://localhost:8000/`
+
+No dependencies, no `npm install`, no build step.
 
 ## Features
 
@@ -88,22 +89,39 @@ Everything the browser's media stack supports is accepted by the file picker and
 
 ## Architecture
 
-Everything runs from a single `app.js` classic `<script>`, because browsers block ES module `import`s on `file://`. One bundled file keeps the player working with zero build tools, zero dependencies and no server. UI state is updated from media events (`timeupdate`, `play`/`pause`, `loadedmetadata`/`durationchange`, `volumechange`), the playlist re-renders when its contents or the current item change, and files are loaded through `URL.createObjectURL` with object URLs revoked on unload.
+The app runs as a static, no-build ES module project (zero npm dependencies). `index.html` loads `js/main.js` as the module entry point, and `main.js` acts as the composition root that wires services, DOM events, and UI callbacks.
+
+- `PlayerService` holds playback/playlist state and behavior.
+- `ui.js` owns DOM references and rendering/sync helpers.
+- `drag-drop-service.js` and `keyboard-service.js` handle input.
+- Pure helpers are split into `constants.js`, `utils.js`, `playlist.js`, and `storage.js`.
+
+UI state is updated from media events (`timeupdate`, `play`/`pause`, `loadedmetadata`/`durationchange`, `volumechange`), the playlist re-renders when its contents or the current item change, and files are loaded through `URL.createObjectURL` with object URLs revoked on unload.
 
 ## Project structure
 
-```
+```text
 vlc-web/
-├── index.html   # page markup + inline SVG icons
-├── style.css    # styling (monochrome, monospace UI)
-├── app.js       # all player logic (single file, no imports)
-└── assets/      # logo, favicon, screenshot
+├── index.html                # page markup + inline SVG icons
+├── style.css                 # styling (monochrome, monospace UI)
+├── js/
+│   ├── main.js               # entry point / composition root
+│   ├── player-service.js     # playback + playlist logic
+│   ├── ui.js                 # DOM references and UI rendering/sync
+│   ├── drag-drop-service.js  # drag & drop input
+│   ├── keyboard-service.js   # keyboard shortcuts
+│   ├── constants.js          # shared constants
+│   ├── utils.js              # pure helpers
+│   ├── playlist.js           # M3U/PLS/SRT-VTT helpers
+│   └── storage.js            # localStorage helpers
+├── tests/                    # Node built-in tests (node:test)
+└── assets/                   # logo, favicon, screenshot
 ```
 
 ## Browser support
 
 - Works in modern Chrome, Edge, Firefox and Safari — desktop and mobile.
-- Runs fully from `file://` — no server required.
+- Requires serving over HTTP(S) because the app uses ES modules (local `file://` open is not supported).
 - Plays whatever your browser's media stack supports natively (see [Supported formats](#supported-formats)).
 
 ## License
