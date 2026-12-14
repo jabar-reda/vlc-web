@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 
 function createLocalStorageMock() {
@@ -21,7 +21,7 @@ function createLocalStorageMock() {
 
 async function loadStorageModule() {
   globalThis.localStorage = createLocalStorageMock();
-  return import(`../js/storage.js?cache=${Math.random()}`);
+  return import(`../src/js/storage.js?cache=${Math.random()}`);
 }
 
 test('itemKey builds stable keys for remote and local items', async () => {

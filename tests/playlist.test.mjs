@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -8,7 +8,7 @@ import {
   buildEntry,
   readM3U,
   readPLS,
-} from '../js/playlist.js';
+} from '../src/js/playlist.js';
 
 test('isSupportedSource accepts only http/https URLs', () => {
   assert.equal(isSupportedSource('https://example.com/video.mp4'), true);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { extOf, safeDecode, classify, shortName, typeLabel, formatTime } from '../js/utils.js';
+import { extOf, safeDecode, classify, shortName, typeLabel, formatTime } from '../src/js/utils.js';
 
 test('extOf returns lowercase extension', () => {
   assert.equal(extOf('video.MP4'), '.mp4');
