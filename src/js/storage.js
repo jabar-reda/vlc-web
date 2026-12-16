@@ -10,7 +10,7 @@ import {
 function readStorage(key) {
   try {
     return localStorage.getItem(key);
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -19,7 +19,7 @@ function readStorage(key) {
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, value);
-  } catch (e) {}
+  } catch { /* ignore unavailable storage */ }
 }
 
 // Build a stable storage key for a playlist item.
@@ -36,7 +36,7 @@ export function readSavedPositions() {
   try {
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch (e) {
+  } catch {
     return {};
   }
 }

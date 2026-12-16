@@ -21,7 +21,7 @@ export function entryName(url) {
     const segment = pathname.split('/').pop() || '';
     const decoded = safeDecode(segment);
     return decoded || url;
-  } catch (e) {
+  } catch {
     return url;
   }
 }

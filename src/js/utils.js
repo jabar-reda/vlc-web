@@ -8,7 +8,7 @@ export function extOf(name) {
 
 // Decode URI components safely; return the original string on failure.
 export function safeDecode(str) {
-  try { return decodeURIComponent(str); } catch (e) { return str; }
+  try { return decodeURIComponent(str); } catch { return str; }
 }
 
 // Classify a file name into a media/text/subtitle/playlist type.

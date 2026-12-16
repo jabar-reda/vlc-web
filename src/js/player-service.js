@@ -4,7 +4,6 @@ import {
   isSupportedSource,
   srtToVtt,
   entryName,
-  buildEntry,
   readM3U,
   readPLS,
 } from './playlist.js';
@@ -191,7 +190,7 @@ export class PlayerService {
       this.video.appendChild(track);
       this.subtitleTrack = track;
       track.track.mode = 'showing';
-    } catch (e) {
+    } catch {
       this.callbacks.onStatus({
         title: 'Could not read the subtitle file',
         detail: `${file.name} could not be loaded.`,
@@ -329,7 +328,7 @@ export class PlayerService {
           const parsed = file.name.toLowerCase().endsWith('.pls') ? readPLS(text) : readM3U(text);
           entries.push(...parsed.entries);
           skipped += parsed.skipped;
-        } catch (e) {
+        } catch {
           this.callbacks.onStatus({
             title: 'Could not read the playlist',
             detail: `${file.name} could not be parsed.`,
