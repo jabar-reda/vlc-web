@@ -36,15 +36,26 @@ python -m http.server 8000
 
 Then open: `http://localhost:8000/`
 
-No dependencies, no `npm install`, no build step.
+No runtime dependencies and no build step. `npm install` is only needed for development tools (ESLint tests/lint).
 
 ## Tests
 
 Run the built-in Node tests from the project root:
 
 ```bash
-node --test tests/*.test.mjs
+npm test
 ```
+
+## Lint
+
+ESLint is a dev-only dependency (`eslint.config.js`). `node_modules/` is git-ignored, so install it once, then run:
+
+```bash
+npm install
+npm run lint
+```
+
+Uses npm only — no `npx` needed.
 
 ## Features
 
@@ -97,7 +108,7 @@ Everything the browser's media stack supports is accepted by the file picker and
 
 ## Architecture
 
-The app runs as a static, no-build ES module project (zero npm dependencies). `index.html` loads `src/js/main.js` as the module entry point, and `main.js` acts as the composition root that wires services, DOM events, and UI callbacks.
+The app runs as a static, no-build ES module project (zero runtime npm dependencies; ESLint is dev-only). `index.html` loads `src/js/main.js` as the module entry point, and `main.js` acts as the composition root that wires services, DOM events, and UI callbacks.
 
 - `PlayerService` holds playback/playlist state and behavior.
 - `ui.js` owns DOM references and rendering/sync helpers.
@@ -126,5 +137,8 @@ vlc-web/
 �       ��� storage.js        # localStorage helpers
 ��� tests/                    # Node built-in tests (node:test)
 ��� assets/                   # logo, favicon, screenshot
+��� eslint.config.js          # ESLint flat config (browser: src/js, Node: tests)
+��� package.json              # npm scripts: test, lint (devDependencies: ESLint)
+��� node_modules/             # installed dev tools, git-ignored
 ```
 
