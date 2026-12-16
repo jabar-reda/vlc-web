@@ -7,10 +7,12 @@
     "lint": "eslint src/js tests",
     "lint:css": "stylelint \"src/css/**/*.css\"",
     "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.mjs\" \"*.{js,json}\"",
-    "format:check": "prettier --check \"src/**/*.{js,css}\" \"tests/**/*.mjs\" \"*.{js,json}\""
+    "format:check": "prettier --check \"src/**/*.{js,css}\" \"tests/**/*.mjs\" \"*.{js,json}\"",
+    "build": "node scripts/build.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",

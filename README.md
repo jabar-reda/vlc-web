@@ -36,7 +36,18 @@ python -m http.server 8000
 
 Then open: `http://localhost:8000/`
 
-No runtime dependencies and no build step. `npm install` is only needed for development tools (ESLint tests/lint).
+No runtime dependencies. Source runs as static ES modules (no build step). `npm install` is only needed for development tools (lint/tests/build).
+
+## Build (standalone file)
+
+To generate a single-file version that works by opening it directly (`file://`):
+
+```bash
+npm install
+npm run build
+```
+
+This creates `app.html` in the project root (JS/CSS inlined, assets still referenced from `./assets/`).
 
 ## Tests
 
@@ -111,7 +122,7 @@ Everything the browser's media stack supports is accepted by the file picker and
 
 ## Architecture
 
-The app runs as a static, no-build ES module project (zero runtime npm dependencies; ESLint is dev-only). `index.html` loads `src/js/main.js` as the module entry point, and `main.js` acts as the composition root that wires services, DOM events, and UI callbacks.
+The source app runs as a static ES module project (zero runtime npm dependencies). `index.html` loads `src/js/main.js` as the module entry point, and `main.js` acts as the composition root that wires services, DOM events, and UI callbacks. An optional build (`npm run build`, esbuild) bundles the source into a standalone `app.html` for direct file opening.
 
 - `PlayerService` holds playback/playlist state and behavior.
 - `ui.js` owns DOM references and rendering/sync helpers.
@@ -124,7 +135,8 @@ UI state is updated from media events (`timeupdate`, `play`/`pause`, `loadedmeta
 
 ```text
 vlc-web/
-��� index.html                # page markup + inline SVG icons
+��� index.html                # source page (ES modules, served over HTTP)
+├── app.html                  # built standalone page (generated; open directly via file://)
 ��� src/
 �   ��� css/
 �   �   ��� main.css          # CSS entry point (@import order)
@@ -143,6 +155,8 @@ vlc-web/
 �       ��� utils.js          # pure helpers
 �       ��� playlist.js       # M3U/PLS/SRT-VTT helpers
 �       ��� storage.js        # localStorage helpers
+��� scripts/
+���    └── build.mjs             # esbuild bundler -> app.html
 ��� tests/                    # Node built-in tests (node:test)
 ��� assets/                   # logo, favicon, screenshot
 ��� eslint.config.js          # ESLint flat config (browser: src/js, Node: tests)

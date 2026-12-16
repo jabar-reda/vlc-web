@@ -3,7 +3,7 @@
 ## نظرة عامة
 
 - **VLC Web**: مشغّل وسائط ويب بسيط (أبيض وأسود) مستوحى من VLC، يعمل كصفحة ثابتة مباشرة (GitHub Pages).
-- بلا بناء (no-build) وبلا اعتمادات وقت تشغيل: `index.html` يحمّل `src/js/main.js` كمدخل ES modules، وهو جذر التركيب (composition root) الذي يربط الخدمات وأحداث DOM وواجهة المستخدم.
+- المصدر بلا بناء (no-build) وبلا اعتمادات وقت تشغيل: `index.html` يحمّل `src/js/main.js` كمدخل ES modules، وهو جذر التركيب (composition root) الذي يربط الخدمات وأحداث DOM وواجهة المستخدم. يوجد بناء اختياري (`npm run build`) يولّد `app.html` مستقلًا (JS/CSS مضمّنان) ليعمل بفتح الملف مباشرة (`file://`).
 - بنية الملفات: `src/js/` (الخدمات والمساعدات)، `src/css/` (مقسّم: `main.css` نقطة الدخول + مجلدات `base/`, `design-system/`, `layout/`, `components/`, `utilities/`)، `tests/` (اختبارات Node المدمجة)، `assets/` (الشعار والأيقونة ولقطة الشاشة).
 
 ## قواعد العمل الملزمة
@@ -29,6 +29,7 @@ npm run lint       # ESLint على src/js وtests
 npm run lint:css   # Stylelint على src/css
 npm run format     # Prettier --write على src وtests وملفات الجذر js/json
 npm run format:check
+npm run build      # توليد app.html مستقل (يعمل بفتح الملف مباشرة)
 ```
 
 ## أدوات الجودة الحالية
