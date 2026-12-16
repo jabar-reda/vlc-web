@@ -59,17 +59,17 @@ npm test
 
 ## Lint
 
-ESLint, Prettier, and Stylelint are dev-only dependencies (`eslint.config.js`, `prettier.config.js`, `stylelint.config.js`). `node_modules/` is git-ignored, so install once, then run:
+ESLint, Prettier, and Stylelint are dev-only tools configured by `eslint.config.js`, `prettier.config.js`, and `stylelint.config.js`. `node_modules/` is git-ignored, so install once, then run:
 
 ```bash
 npm install
 npm run lint        # ESLint on src/js and tests
 npm run lint:css    # Stylelint on src/css
-npm run format      # Prettier --write (src, tests, root js/json)
+npm run format      # Prettier --write on src, tests, and root js/json files
 npm run format:check
 ```
 
-Uses npm only — no `npx` needed. Tests still use the built-in Node test runner (`npm test`).
+Uses npm only - no `npx` needed. Tests use the built-in Node test runner (`npm test`).
 
 ## Features
 
@@ -80,11 +80,11 @@ Uses npm only — no `npx` needed. Tests still use the built-in Node test runner
 | Text | Read TXT, MD, CSV, JSON, logs, and more |
 | Subtitles | Attach a `.vtt` or `.srt` file to the video that is playing |
 | Playlists | Open `.m3u` / `.m3u8` / `.pls` files (local and remote URLs) |
-| Remote streams | Drop or load an HTTP(S) link and stream it directly (http/https, supported file extension required), from the header button on touch devices |
+| Remote streams | Drop or load an HTTP(S) link and stream it directly (http/https, supported file extension required), including from the header link button |
 | Drag & drop | Drop any number of files anywhere in the window |
 | Playlist | Click any item to play, auto-advance, clear with one button, collapses on small screens |
 | Shuffle / Loop | Random order, or loop one item / the whole playlist |
-| Transport | Play / pause, stop, previous / next, ?10s seeking |
+| Transport | Play / pause, stop, previous / next, 10s seeking |
 | Volume | Volume slider with mute toggle; the level is remembered |
 | Resume | The playback position is remembered for each item |
 | Fullscreen | One-click fullscreen with an auto-updating icon |
@@ -94,8 +94,8 @@ Uses npm only — no `npx` needed. Tests still use the built-in Node test runner
 | Key | Action |
 | --- | --- |
 | `Space` | Play / pause |
-| `` / `` | Rewind / forward 10s |
-| `` / `` | Volume up / down |
+| `← / →` | Rewind / forward 10s |
+| `↑ / ↓` | Volume up / down |
 | `N` / `P` | Next / previous |
 | `M` | Mute / unmute |
 | `F` | Toggle fullscreen |
@@ -103,14 +103,16 @@ Uses npm only — no `npx` needed. Tests still use the built-in Node test runner
 
 ## Supported formats
 
-Everything the browser's media stack supports is accepted by the file picker and the drop zone:
+The file picker and drop zone accept files by extension. Common supported extensions:
 
-- **Video**: MP4 (H.264), WebM (VP8/VP9), MKV, AVI, MOV, OGV, MPEG, M2TS, TS, FLV, WMV, 3GP and more.
-- **Audio**: MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, WMA, AIFF, MIDI, AMR and more.
-- **Images**: PNG, JPG, GIF, WebP, SVG, BMP, ICO, AVIF, TIFF, JXL.
-- **Text / data**: TXT, MD, CSV, JSON, XML, log files, and any extension - unknown files open as text.
+- **Video**: MP4, WebM, OGG/OGV, MOV, MKV, AVI, M4V, 3GP.
+- **Audio**: MP3, WAV, FLAC, AAC, M4A, OGG/OGA, OPUS, WMA, WebA.
+- **Images**: JPG/JPEG, PNG, GIF, WebP, BMP, SVG, AVIF, ICO, TIFF.
+- **Text / data**: TXT, MD, CSV, JSON, XML, HTML, CSS, JS, TS, PY, SH, YAML/YML, INI, CONF, TOML, LOG, and more. Unknown extensions open in the text viewer.
 - **Subtitles**: VTT and SRT, attached to the video that is playing (SRT is converted in memory).
 - **Playlists**: M3U, M3U8, PLS.
+
+Actual playback depends on what your browser can decode.
 
 > **Note**: The browser can only play what it supports natively. Rare containers such as MKV, AVI or FLAC are added to the playlist but may not decode without a codec plugin. For those, use the desktop VLC application. Dropping a link directly accepts `http(s)` only, and the URL path must end with a supported media or text extension (for example `.mp4`, `.mp3`, `.png`, `.txt`); other protocols or unknown extensions are rejected with a message. Playlist entries that are not `http(s)` are skipped and reported with a count.
 
@@ -162,7 +164,5 @@ vlc-web/
 ├── eslint.config.js          # ESLint flat config (browser: src/js, Node: tests)
 ├── prettier.config.js        # Prettier (single quotes, printWidth 100)
 ├── stylelint.config.js       # Stylelint (standard, tuned for existing names)
-├── package.json              # npm scripts: test, lint/build (devDependencies)
-└── node_modules/             # installed dev tools, git-ignored
+└── package.json              # npm scripts: test, lint, format, build (devDependencies)
 ```
-

@@ -12,10 +12,11 @@ test('AGENT.md is valid UTF-8 and keeps Arabic guidance intact', () => {
   const content = readUtf8Strict('AGENT.md');
 
   // Arabic content should be present (not silently mangled).
-  assert.match(content, /تعليمات الوكيل/);
+  assert.match(content, /تعليمات المشروع/);
   assert.match(content, /PowerShell 5\.1/);
   assert.match(content, /ترميز UTF-8/);
   assert.match(content, /لا تستخدم `npx`/);
+  assert.match(content, /لا تشغّل خادمًا محليًا/);
 
   // The encoding fix guidance we rely on should remain documented.
   assert.match(content, /-Encoding UTF8/);
