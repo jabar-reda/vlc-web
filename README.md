@@ -118,7 +118,7 @@ Everything the browser's media stack supports is accepted by the file picker and
 
 - Pure black & white palette with subtle grey for secondary elements.
 - Monospace typography for a technical, terminal-like feel.
-- **Lucide** line icons (https://lucide.dev) ? stroke-based SVGs inlined in `index.html` that use `currentColor`, so they adapt automatically to the white-on-black theme, including inverted active states.
+- **Lucide** line icons (https://lucide.dev) - stroke-based SVGs inlined in `index.html` that use `currentColor`, so they adapt automatically to the white-on-black theme, including inverted active states.
 
 ## Architecture
 
@@ -135,34 +135,34 @@ UI state is updated from media events (`timeupdate`, `play`/`pause`, `loadedmeta
 
 ```text
 vlc-web/
-��� index.html                # source page (ES modules, served over HTTP)
+├── index.html                # source page (ES modules, served over HTTP)
 ├── app.html                  # built standalone page (generated; open directly via file://)
-��� src/
-�   ��� css/
-�   �   ��� main.css          # CSS entry point (@import order)
-�   �   ��� base/             # reset, global
-�   �   ��� design-system/    # tokens (colors, font, spacing steps)
-�   �   ��� layout/           # header, main grid, sidebar
-�   �   ��� components/       # link-form, dropzone, media views, status, controls, playlist
-�   �   ��� utilities/        # scrollbars, responsive overrides
-�   ��� js/
-�       ��� main.js           # entry point / composition root
-�       ��� player-service.js # playback + playlist logic
-�       ��� ui.js             # DOM references and UI rendering/sync
-�       ��� drag-drop-service.js  # drag & drop input
-�       ��� keyboard-service.js    # keyboard shortcuts
-�       ��� constants.js      # shared constants
-�       ��� utils.js          # pure helpers
-�       ��� playlist.js       # M3U/PLS/SRT-VTT helpers
-�       ��� storage.js        # localStorage helpers
-��� scripts/
-���    └── build.mjs             # esbuild bundler -> app.html
-��� tests/                    # Node built-in tests (node:test)
-��� assets/                   # logo, favicon, screenshot
-��� eslint.config.js          # ESLint flat config (browser: src/js, Node: tests)
-��� prettier.config.js        # Prettier (single quotes, printWidth 100)
-��� stylelint.config.js       # Stylelint (standard, tuned for existing names)
-��� package.json              # npm scripts: test, lint (devDependencies: ESLint)
-��� node_modules/             # installed dev tools, git-ignored
+├── src/
+│   ├── css/
+│   │   ├── main.css          # CSS entry point (@import order)
+│   │   ├── base/             # reset, global
+│   │   ├── design-system/    # tokens (colors, font, spacing steps)
+│   │   ├── layout/           # header, main grid, sidebar
+│   │   ├── components/       # link-form, dropzone, media views, status, controls, playlist
+│   │   └── utilities/        # scrollbars, responsive overrides
+│   └── js/
+│       ├── main.js           # entry point / composition root
+│       ├── player-service.js # playback + playlist logic
+│       ├── ui.js             # DOM references and UI rendering/sync
+│       ├── drag-drop-service.js  # drag & drop input
+│       ├── keyboard-service.js    # keyboard shortcuts
+│       ├── constants.js      # shared constants
+│       ├── utils.js          # pure helpers
+│       ├── playlist.js       # M3U/PLS/SRT-VTT helpers
+│       └── storage.js        # localStorage helpers
+├── scripts/
+│   └── build.mjs             # esbuild bundler -> app.html
+├── tests/                    # Node built-in tests (node:test)
+├── assets/                   # logo, favicon, screenshot
+├── eslint.config.js          # ESLint flat config (browser: src/js, Node: tests)
+├── prettier.config.js        # Prettier (single quotes, printWidth 100)
+├── stylelint.config.js       # Stylelint (standard, tuned for existing names)
+├── package.json              # npm scripts: test, lint/build (devDependencies)
+└── node_modules/             # installed dev tools, git-ignored
 ```
 
