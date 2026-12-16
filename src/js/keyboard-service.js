@@ -57,9 +57,9 @@ export class KeyboardService {
   // Toggle fullscreen for the document.
   toggleFullscreen() {
     if (document.fullscreenElement) {
-      document.exitFullscreen();
+      document.exitFullscreen().catch(() => {});
     } else {
-      document.documentElement.requestFullscreen();
+      document.documentElement.requestFullscreen().catch(() => {});
     }
   }
 }

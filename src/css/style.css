@@ -128,20 +128,22 @@ button:disabled {
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.app-header button:hover {
-  background: var(--hover);
-  color: var(--ink);
-}
-
 .app-header button.primary {
   background: var(--ink);
   color: #000;
   font-weight: 600;
 }
 
-.app-header button.primary:hover {
-  background: var(--ink-strong);
-  color: #000;
+@media (hover: hover) {
+  .app-header button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .app-header button.primary:hover {
+    background: var(--ink-strong);
+    color: #000;
+  }
 }
 
 .app-header .ico {
@@ -199,9 +201,11 @@ button:disabled {
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.link-submit:hover {
-  background: var(--hover);
-  border-color: var(--ink);
+@media (hover: hover) {
+  .link-submit:hover {
+    background: var(--hover);
+    border-color: var(--ink);
+  }
 }
 
 .link-error {
@@ -526,9 +530,11 @@ main {
   transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.status-action:hover {
-  background: var(--hover);
-  border-color: var(--ink);
+@media (hover: hover) {
+  .status-action:hover {
+    background: var(--hover);
+    border-color: var(--ink);
+  }
 }
 
 .status[data-tone="notice"] {
@@ -637,9 +643,14 @@ main {
   transition: transform 0.12s ease;
 }
 
-#seekbar:hover::-webkit-slider-thumb,
 #seekbar:focus-visible::-webkit-slider-thumb {
   transform: scale(1.2);
+}
+
+@media (hover: hover) {
+  #seekbar:hover::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
 }
 
 #seekbar::-moz-range-track {
@@ -697,11 +708,13 @@ main {
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.transport button:hover,
-.modes button:hover,
-.volume button:hover {
-  background: var(--hover);
-  color: var(--ink-strong);
+@media (hover: hover) {
+  .transport button:hover,
+  .modes button:hover,
+  .volume button:hover {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
 }
 
 .buttons button.active {
@@ -722,9 +735,11 @@ main {
   color: #000;
 }
 
-#playBtn:hover {
-  background: var(--ink-strong);
-  color: #000;
+@media (hover: hover) {
+  #playBtn:hover {
+    background: var(--ink-strong);
+    color: #000;
+  }
 }
 
 #playBtn .ico {
@@ -872,9 +887,11 @@ aside {
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-#clearAll:hover {
-  background: var(--hover);
-  color: var(--ink);
+@media (hover: hover) {
+  #clearAll:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
 }
 
 #clearAll .ico {
@@ -921,9 +938,11 @@ aside {
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-#playlist li .row:hover {
-  background: var(--hover);
-  color: var(--ink);
+@media (hover: hover) {
+  #playlist li .row:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
 }
 
 #playlist li .row:focus-visible {
@@ -958,9 +977,14 @@ aside {
   color: var(--faint);
 }
 
-#playlist li:hover .tag,
 #playlist li.active .tag {
   color: var(--dim);
+}
+
+@media (hover: hover) {
+  #playlist li:hover .tag {
+    color: var(--dim);
+  }
 }
 
 /* Scrollbars */

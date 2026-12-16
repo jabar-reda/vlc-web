@@ -22,7 +22,7 @@
 
 ### Online (GitHub Pages)
 
-Open **https://jabar-reda.github.io/vlc-web/** in any browser. That's it ? works over HTTPS from anywhere.
+Open **https://jabar-reda.github.io/vlc-web/** in any browser. That's it - works over HTTPS from anywhere.
 
 ### Local (HTTP server)
 
@@ -50,19 +50,19 @@ node --test tests/*.test.mjs
 
 | Feature | Description |
 | --- | --- |
-|  Video /  Audio | HTML5 playback of common web formats (MP4, WebM, MP3, WAV, OGG, ?), with a dedicated audio view |
-|  Images | View PNG, JPG, GIF, WebP, SVG and more |
-|  Text | Read TXT, MD, CSV, JSON, logs? |
-|  Subtitles | Attach a `.vtt` or `.srt` file to the video that is playing |
-|  Playlists | Open `.m3u` / `.m3u8` / `.pls` files (local and remote URLs) |
-|  Remote streams | Drop or load an HTTP(S) link and stream it directly (http/https, supported file extension required), from the header button on touch devices |
-|  Drag & drop | Drop any number of files anywhere in the window |
-|  Playlist | Click any item to play, auto-advance, clear with one button, collapses on small screens |
-|  Shuffle /  Loop | Random order, or loop one item / the whole playlist |
-|  Transport | Play / pause, stop, previous / next, ?10s seeking |
-|  Volume | Volume slider with mute toggle; the level is remembered |
-|  Resume | The playback position is remembered for each item |
-|  Fullscreen | One-click fullscreen with an auto-updating icon |
+| Video / Audio | HTML5 playback of common web formats (MP4, WebM, MP3, WAV, OGG, and more), with a dedicated audio view |
+| Images | View PNG, JPG, GIF, WebP, SVG, and more |
+| Text | Read TXT, MD, CSV, JSON, logs, and more |
+| Subtitles | Attach a `.vtt` or `.srt` file to the video that is playing |
+| Playlists | Open `.m3u` / `.m3u8` / `.pls` files (local and remote URLs) |
+| Remote streams | Drop or load an HTTP(S) link and stream it directly (http/https, supported file extension required), from the header button on touch devices |
+| Drag & drop | Drop any number of files anywhere in the window |
+| Playlist | Click any item to play, auto-advance, clear with one button, collapses on small screens |
+| Shuffle / Loop | Random order, or loop one item / the whole playlist |
+| Transport | Play / pause, stop, previous / next, ?10s seeking |
+| Volume | Volume slider with mute toggle; the level is remembered |
+| Resume | The playback position is remembered for each item |
+| Fullscreen | One-click fullscreen with an auto-updating icon |
 
 ## Keyboard shortcuts
 
@@ -83,7 +83,7 @@ Everything the browser's media stack supports is accepted by the file picker and
 - **Video**: MP4 (H.264), WebM (VP8/VP9), MKV, AVI, MOV, OGV, MPEG, M2TS, TS, FLV, WMV, 3GP and more.
 - **Audio**: MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, WMA, AIFF, MIDI, AMR and more.
 - **Images**: PNG, JPG, GIF, WebP, SVG, BMP, ICO, AVIF, TIFF, JXL.
-- **Text / data**: TXT, MD, CSV, JSON, XML, log files, and any extension ? unknown files open as text.
+- **Text / data**: TXT, MD, CSV, JSON, XML, log files, and any extension - unknown files open as text.
 - **Subtitles**: VTT and SRT, attached to the video that is playing (SRT is converted in memory).
 - **Playlists**: M3U, M3U8, PLS.
 
@@ -127,3 +127,4 @@ vlc-web/
 ��� tests/                    # Node built-in tests (node:test)
 ��� assets/                   # logo, favicon, screenshot
 ```
+

@@ -71,6 +71,7 @@ function setLinkFormOpen(isOpen) {
   elements.linkForm.hidden = !isOpen;
   elements.addLinkBtn.setAttribute('aria-expanded', String(isOpen));
   elements.linkError.hidden = true;
+  elements.linkError.textContent = '';
   elements.linkInput.removeAttribute('aria-invalid');
   if (isOpen) {
     elements.linkInput.focus();
@@ -192,9 +193,9 @@ elements.volumeBtn.addEventListener('click', () => {
 // Fullscreen toggle.
 elements.fullscreenBtn.addEventListener('click', () => {
   if (document.fullscreenElement) {
-    document.exitFullscreen();
+    document.exitFullscreen().catch(() => {});
   } else {
-    document.documentElement.requestFullscreen();
+    document.documentElement.requestFullscreen().catch(() => {});
   }
 });
 
