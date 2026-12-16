@@ -1,0 +1,27 @@
+/* VLC Web - monochrome, single typeface, one accent: contrast itself. */
+
+/* Entry point: imports are ordered by cascade dependency. */
+
+/* Design tokens */
+@import url('./design-system/tokens.css');
+
+/* Base */
+@import url('./base/reset.css');
+@import url('./base/global.css');
+
+/* Layout */
+@import url('./layout/header.css');
+@import url('./layout/main-layout.css');
+@import url('./layout/sidebar.css');
+
+/* Components */
+@import url('./components/link-form.css');
+@import url('./components/dropzone.css');
+@import url('./components/media-views.css');
+@import url('./components/status.css');
+@import url('./components/controls.css');
+@import url('./components/playlist.css');
+
+/* Utilities (last) */
+@import url('./utilities/scrollbars.css');
+@import url('./utilities/responsive.css');

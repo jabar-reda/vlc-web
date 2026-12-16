@@ -1,0 +1,86 @@
+/* Header */
+
+.app-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(0.6rem + env(safe-area-inset-top)) 1.125rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.logo .mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #2c2c2c;
+}
+
+.logo .mark img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: grayscale(1) contrast(1.15);
+}
+
+.logo .wordmark {
+  font-size: var(--step-2);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.app-header .actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.app-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: var(--step-2);
+  color: var(--dim);
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.app-header button.primary {
+  background: var(--ink);
+  color: #000;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .app-header button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .app-header button.primary:hover {
+    background: var(--ink-strong);
+    color: #000;
+  }
+}
+
+.app-header .ico {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.app-header .rail-toggle {
+  display: none;
+}

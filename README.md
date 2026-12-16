@@ -1,4 +1,4 @@
-﻿# VLC Web
+# VLC Web
 
 <p align="center">
   <a href="https://jabar-reda.github.io/vlc-web/">
@@ -127,7 +127,12 @@ vlc-web/
 ��� index.html                # page markup + inline SVG icons
 ��� src/
 �   ��� css/
-�   �   ��� style.css         # styling (monochrome, monospace UI)
+�   �   ��� main.css          # CSS entry point (@import order)
+�   �   ��� base/             # reset, global
+�   �   ��� design-system/    # tokens (colors, font, spacing steps)
+�   �   ��� layout/           # header, main grid, sidebar
+�   �   ��� components/       # link-form, dropzone, media views, status, controls, playlist
+�   �   ��� utilities/        # scrollbars, responsive overrides
 �   ��� js/
 �       ��� main.js           # entry point / composition root
 �       ��� player-service.js # playback + playlist logic

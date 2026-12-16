@@ -1,0 +1,22 @@
+/* Design tokens */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #000;
+  --panel: #070707;
+  --panel-raised: #101010;
+  --ink: #ececec;
+  --ink-strong: #fff;
+  --dim: #8f8f8f;
+  --faint: #7a7a7a;
+  --line: #232323;
+  --line-soft: #161616;
+  --hover: #131313;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Consolas', 'Liberation Mono', monospace;
+  --step-1: 0.6875rem;
+  --step-2: 0.75rem;
+  --step-3: 0.8125rem;
+  --step-6: 2.125rem;
+  --radius: 2px;
+}

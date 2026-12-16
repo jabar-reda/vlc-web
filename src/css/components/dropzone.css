@@ -1,0 +1,131 @@
+/* Drop surface */
+
+#dropzone {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  transition: background-color 0.15s ease;
+}
+
+#dropzone.dragover {
+  background: #0c0c0c;
+}
+
+#app.is-dragging #dropzone {
+  background: #0a0a0a;
+}
+
+#app.is-dragging #dropzone::before {
+  content: 'Drop to play';
+  position: absolute;
+  top: 0.9rem;
+  left: 50%;
+  z-index: 4;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--step-1);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.placeholder {
+  position: relative;
+  flex: none;
+  width: min(34rem, calc(100% - 3rem));
+  padding: 2.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.placeholder::before,
+.placeholder::after {
+  content: '';
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border: 0 solid var(--faint);
+  transition: border-color 0.15s ease;
+}
+
+.placeholder::before {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.placeholder::after {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+#dropzone.dragover .placeholder::before,
+#dropzone.dragover .placeholder::after,
+#app.is-dragging .placeholder::before,
+#app.is-dragging .placeholder::after {
+  border-color: var(--ink-strong);
+}
+
+.drop-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.drop-title {
+  font-size: clamp(1.5rem, 4vw, var(--step-6));
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--ink-strong);
+}
+
+.drop-copy {
+  font-size: var(--step-3);
+  color: var(--dim);
+}
+
+#dropzone.dragover .drop-copy {
+  color: var(--ink);
+}
+
+.kbd {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--step-2);
+}
+
+.formats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  list-style: none;
+}
+
+.formats li {
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  font-size: var(--step-1);
+  color: var(--faint);
+}
