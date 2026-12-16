@@ -71,7 +71,10 @@ export class DragDropService {
 
   // True when the drag target is an editable text field.
   isTextEntry(target) {
-    return target instanceof Element && target.closest('input, textarea, [contenteditable="true"]') !== null;
+    return (
+      target instanceof Element &&
+      target.closest('input, textarea, [contenteditable="true"]') !== null
+    );
   }
 
   // Clear drag depth and visual drag classes.

@@ -99,7 +99,8 @@ elements.linkForm.addEventListener('submit', (e) => {
   }
   elements.linkInput.setAttribute('aria-invalid', 'true');
   elements.linkError.hidden = false;
-  elements.linkError.textContent = 'Use a direct http/https link to a supported media or text file.';
+  elements.linkError.textContent =
+    'Use a direct http/https link to a supported media or text file.';
   elements.linkInput.focus();
 });
 
@@ -134,10 +135,18 @@ elements.seekbar.addEventListener('pointerdown', (e) => {
   uiState.isSeeking = true;
   elements.seekbar.setPointerCapture(e.pointerId);
 });
-elements.seekbar.addEventListener('lostpointercapture', () => { uiState.isSeeking = false; });
-elements.seekbar.addEventListener('pointercancel', () => { uiState.isSeeking = false; });
-elements.seekbar.addEventListener('change', () => { uiState.isSeeking = false; });
-window.addEventListener('pointerup', () => { uiState.isSeeking = false; });
+elements.seekbar.addEventListener('lostpointercapture', () => {
+  uiState.isSeeking = false;
+});
+elements.seekbar.addEventListener('pointercancel', () => {
+  uiState.isSeeking = false;
+});
+elements.seekbar.addEventListener('change', () => {
+  uiState.isSeeking = false;
+});
+window.addEventListener('pointerup', () => {
+  uiState.isSeeking = false;
+});
 
 // Seek while the slider is being moved.
 elements.seekbar.addEventListener('input', () => {

@@ -1,15 +1,21 @@
 // Handles global keyboard shortcuts for playback.
 export class KeyboardService {
   constructor(playerService) {
-    document.addEventListener('keydown', e => {
+    document.addEventListener('keydown', (e) => {
       // Ignore shortcuts while typing in editable fields.
       const target = e.target;
       if (target instanceof HTMLElement) {
         const tag = target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable)
+          return;
       }
       // Let focused buttons handle Space/Enter natively.
-      if (target instanceof Element && target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+      if (
+        target instanceof Element &&
+        target.closest('button') &&
+        (e.key === ' ' || e.key === 'Enter')
+      )
+        return;
 
       switch (e.key) {
         case ' ':

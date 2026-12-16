@@ -4,11 +4,17 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "lint": "eslint src/js tests"
+    "lint": "eslint src/js tests",
+    "lint:css": "stylelint \"src/css/**/*.css\"",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.mjs\" \"*.{js,json}\"",
+    "format:check": "prettier --check \"src/**/*.{js,css}\" \"tests/**/*.mjs\" \"*.{js,json}\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0"
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0"
   }
 }

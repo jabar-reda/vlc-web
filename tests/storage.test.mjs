@@ -26,7 +26,10 @@ async function loadStorageModule() {
 
 test('itemKey builds stable keys for remote and local items', async () => {
   const { itemKey } = await loadStorageModule();
-  assert.equal(itemKey({ remote: true, url: 'https://example.com/a.mp4' }), 'url:https://example.com/a.mp4');
+  assert.equal(
+    itemKey({ remote: true, url: 'https://example.com/a.mp4' }),
+    'url:https://example.com/a.mp4',
+  );
   assert.equal(itemKey({ remote: false, name: 'a.mp4', file: { size: 12 } }), 'file:a.mp4:12');
   assert.equal(itemKey({ remote: false, name: 'a.mp4', file: null }), 'file:a.mp4:0');
 });
@@ -108,15 +111,23 @@ test('readSavedPositions returns empty object for corrupted JSON', async () => {
 test('storage functions fail safely when localStorage throws', async () => {
   const mod = await loadStorageModule();
   globalThis.localStorage = {
-    getItem() { throw new Error('blocked'); },
-    setItem() { throw new Error('blocked'); },
-    removeItem() { throw new Error('blocked'); },
+    getItem() {
+      throw new Error('blocked');
+    },
+    setItem() {
+      throw new Error('blocked');
+    },
+    removeItem() {
+      throw new Error('blocked');
+    },
   };
 
   assert.equal(mod.readSavedVolume(), null);
   assert.doesNotThrow(() => mod.saveVolume(50));
   assert.deepEqual(mod.readSavedPositions(), {});
-  assert.doesNotThrow(() => mod.savePosition({ remote: true, url: 'https://x.test/a.mp4', duration: 100 }, 20));
+  assert.doesNotThrow(() =>
+    mod.savePosition({ remote: true, url: 'https://x.test/a.mp4', duration: 100 }, 20),
+  );
 });
 
 test('savePosition trims oldest entries when max saved positions is exceeded', async () => {

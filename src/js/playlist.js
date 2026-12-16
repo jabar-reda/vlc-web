@@ -7,11 +7,14 @@ export function isSupportedSource(url) {
 
 // Convert SRT subtitle text to WebVTT format.
 export function srtToVtt(text) {
-  return 'WEBVTT\n\n' + text
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2') // SRT uses commas; WebVTT uses dots.
-    .replace(/^\d+\n/gm, ''); // Remove numeric cue indexes used by SRT.
+  return (
+    'WEBVTT\n\n' +
+    text
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2') // SRT uses commas; WebVTT uses dots.
+      .replace(/^\d+\n/gm, '')
+  ); // Remove numeric cue indexes used by SRT.
 }
 
 // Derive a display name from a URL path (fallback to the full URL).

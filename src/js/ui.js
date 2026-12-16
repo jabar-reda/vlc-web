@@ -66,7 +66,13 @@ export function setNowPlaying(item) {
 }
 
 // Show a status/error message with an optional action button.
-export function showStatus({ title, detail = '', actionLabel = '', onAction = null, tone = 'error' }) {
+export function showStatus({
+  title,
+  detail = '',
+  actionLabel = '',
+  onAction = null,
+  tone = 'error',
+}) {
   elements.status.hidden = false;
   elements.status.dataset.tone = tone;
   elements.statusTitle.textContent = title;

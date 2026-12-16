@@ -1,18 +1,7 @@
 import { LOOP_MODES, RESUME_END_MARGIN, RESUME_MIN_SECONDS } from './constants.js';
 import { classify, isSupportedUrlName } from './utils.js';
-import {
-  isSupportedSource,
-  srtToVtt,
-  entryName,
-  readM3U,
-  readPLS,
-} from './playlist.js';
-import {
-  itemKey,
-  readSavedPositions,
-  savePosition,
-  removeSavedPosition,
-} from './storage.js';
+import { isSupportedSource, srtToVtt, entryName, readM3U, readPLS } from './playlist.js';
+import { itemKey, readSavedPositions, savePosition, removeSavedPosition } from './storage.js';
 
 const noop = () => {};
 
@@ -58,8 +47,8 @@ export class PlayerService {
 
   // Keep internal playback state in sync with media events.
   setupEventListeners() {
-    this.video.addEventListener('play', () => this.isPlaying = true);
-    this.video.addEventListener('pause', () => this.isPlaying = false);
+    this.video.addEventListener('play', () => (this.isPlaying = true));
+    this.video.addEventListener('pause', () => (this.isPlaying = false));
     this.video.addEventListener('ended', () => this.handleEnded());
     this.video.addEventListener('error', () => this.handleError());
     this.imageView.addEventListener('error', () => this.handleImageError());
@@ -236,8 +225,9 @@ export class PlayerService {
   randomIndex() {
     if (this.items.length === 1) return this.currentIndex;
     let idx;
-    do { idx = Math.floor(Math.random() * this.items.length); }
-    while (idx === this.currentIndex);
+    do {
+      idx = Math.floor(Math.random() * this.items.length);
+    } while (idx === this.currentIndex);
     return idx;
   }
 
@@ -341,7 +331,7 @@ export class PlayerService {
         name: file.name,
         type,
         url: URL.createObjectURL(file),
-        file
+        file,
       });
     }
 
@@ -389,7 +379,8 @@ export class PlayerService {
     if (!isSupportedUrlName(fileName)) {
       this.callbacks.onStatus({
         title: 'Link not supported',
-        detail: 'Use a direct http/https link to a supported media or text file (for example .mp4, .mp3, .png, .txt).',
+        detail:
+          'Use a direct http/https link to a supported media or text file (for example .mp4, .mp3, .png, .txt).',
       });
       return false;
     }
@@ -401,7 +392,7 @@ export class PlayerService {
 
   // Clear the playlist and release local object URLs.
   clearPlaylist() {
-    this.items.forEach(item => {
+    this.items.forEach((item) => {
       if (item.url && !item.remote) URL.revokeObjectURL(item.url);
     });
     this.items = [];
@@ -440,11 +431,12 @@ export class PlayerService {
       this.textView.textContent = text;
     } catch (e) {
       this.textView.textContent = `Could not read file: ${item.name}`;
-      const detail = e && e.name === 'AbortError'
-        ? 'The request timed out.'
-        : (e && e.message === 'File is too large to display as text'
-          ? 'The file is larger than 2 MB and was not loaded as text.'
-          : 'The file could not be loaded.');
+      const detail =
+        e && e.name === 'AbortError'
+          ? 'The request timed out.'
+          : e && e.message === 'File is too large to display as text'
+            ? 'The file is larger than 2 MB and was not loaded as text.'
+            : 'The file could not be loaded.';
       this.callbacks.onStatus({
         title: 'Could not read the text file',
         detail,

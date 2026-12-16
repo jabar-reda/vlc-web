@@ -19,7 +19,9 @@ function readStorage(key) {
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, value);
-  } catch { /* ignore unavailable storage */ }
+  } catch {
+    /* ignore unavailable storage */
+  }
 }
 
 // Build a stable storage key for a playlist item.

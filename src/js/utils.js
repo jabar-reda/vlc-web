@@ -8,7 +8,11 @@ export function extOf(name) {
 
 // Decode URI components safely; return the original string on failure.
 export function safeDecode(str) {
-  try { return decodeURIComponent(str); } catch { return str; }
+  try {
+    return decodeURIComponent(str);
+  } catch {
+    return str;
+  }
 }
 
 // Classify a file name into a media/text/subtitle/playlist type.
@@ -25,10 +29,12 @@ export function classify(name) {
 // True when the file name has a recognized extension that can be opened directly.
 export function isSupportedUrlName(name) {
   const ext = extOf(name);
-  return EXT_PATTERNS.video.test(ext)
-    || EXT_PATTERNS.audio.test(ext)
-    || EXT_PATTERNS.image.test(ext)
-    || EXT_PATTERNS.text.test(ext);
+  return (
+    EXT_PATTERNS.video.test(ext) ||
+    EXT_PATTERNS.audio.test(ext) ||
+    EXT_PATTERNS.image.test(ext) ||
+    EXT_PATTERNS.text.test(ext)
+  );
 }
 
 // Shorten a long file name for display.

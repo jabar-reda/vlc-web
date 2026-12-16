@@ -48,14 +48,17 @@ npm test
 
 ## Lint
 
-ESLint is a dev-only dependency (`eslint.config.js`). `node_modules/` is git-ignored, so install it once, then run:
+ESLint, Prettier, and Stylelint are dev-only dependencies (`eslint.config.js`, `prettier.config.js`, `stylelint.config.js`). `node_modules/` is git-ignored, so install once, then run:
 
 ```bash
 npm install
-npm run lint
+npm run lint        # ESLint on src/js and tests
+npm run lint:css    # Stylelint on src/css
+npm run format      # Prettier --write (src, tests, root js/json)
+npm run format:check
 ```
 
-Uses npm only — no `npx` needed.
+Uses npm only — no `npx` needed. Tests still use the built-in Node test runner (`npm test`).
 
 ## Features
 
@@ -138,6 +141,8 @@ vlc-web/
 ��� tests/                    # Node built-in tests (node:test)
 ��� assets/                   # logo, favicon, screenshot
 ��� eslint.config.js          # ESLint flat config (browser: src/js, Node: tests)
+��� prettier.config.js        # Prettier (single quotes, printWidth 100)
+��� stylelint.config.js       # Stylelint (standard, tuned for existing names)
 ��� package.json              # npm scripts: test, lint (devDependencies: ESLint)
 ��� node_modules/             # installed dev tools, git-ignored
 ```
