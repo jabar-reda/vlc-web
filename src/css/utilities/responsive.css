@@ -80,7 +80,7 @@
   }
 
   #volumeBar {
-    display: none;
+    width: 3.5rem;
   }
 
   .modes {

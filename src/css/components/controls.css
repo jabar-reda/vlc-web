@@ -151,10 +151,16 @@
     color 0.12s ease;
 }
 
+.transport button:disabled,
+.modes button:disabled {
+  opacity: 0.35;
+  color: #7f7f7f;
+}
+
 @media (hover: hover) {
-  .transport button:hover,
-  .modes button:hover,
-  .volume button:hover {
+  .transport button:hover:not(:disabled),
+  .modes button:hover:not(:disabled),
+  .volume button:hover:not(:disabled) {
     background: var(--hover);
     color: var(--ink-strong);
   }
@@ -178,8 +184,14 @@
   color: #000;
 }
 
+#playBtn:disabled {
+  opacity: 0.45;
+  background: #9a9a9a;
+  color: #000;
+}
+
 @media (hover: hover) {
-  #playBtn:hover {
+  #playBtn:hover:not(:disabled) {
     background: var(--ink-strong);
     color: #000;
   }

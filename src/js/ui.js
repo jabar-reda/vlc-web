@@ -22,6 +22,7 @@ export const elements = {
   statusTitle: document.getElementById('statusTitle'),
   statusDetail: document.getElementById('statusDetail'),
   statusAction: document.getElementById('statusAction'),
+  statusDismiss: document.getElementById('statusDismiss'),
   playBtn: document.getElementById('playBtn'),
   prevBtn: document.getElementById('prevBtn'),
   nextBtn: document.getElementById('nextBtn'),
@@ -89,6 +90,8 @@ export function hideStatus() {
   elements.statusAction.onclick = null;
 }
 
+elements.statusDismiss.addEventListener('click', hideStatus);
+
 // Sync seekbar bounds and total time with the current media duration.
 export function syncDurationUI() {
   const duration = elements.video.duration;
@@ -124,6 +127,26 @@ export function updateMuteState(playerService) {
   elements.volumeBar.classList.toggle('is-muted', muted);
 }
 
+// Sync control availability based on the current playlist/item.
+export function syncControlsAvailability(playerService) {
+  const item = playerService.items[playerService.currentIndex];
+  const hasItems = playerService.items.length > 0;
+  const isTimeMedia = Boolean(item && (item.type === 'video' || item.type === 'audio'));
+  const hasMultiple = playerService.items.length > 1;
+  const hasKnownDuration = isFinite(elements.video.duration) && elements.video.duration > 0;
+
+  elements.playBtn.disabled = !isTimeMedia;
+  elements.stopBtn.disabled = !isTimeMedia;
+  elements.rewindBtn.disabled = !isTimeMedia;
+  elements.forwardBtn.disabled = !isTimeMedia;
+  elements.seekbar.disabled = !isTimeMedia || !hasKnownDuration;
+  elements.prevBtn.disabled = !hasMultiple;
+  elements.nextBtn.disabled = !hasMultiple;
+  elements.shuffleBtn.disabled = !hasItems;
+  elements.loopBtn.disabled = !hasItems;
+  elements.clearAll.disabled = !hasItems;
+}
+
 // Sync transport buttons and toggles with the current player state.
 export function syncTransportUI(playerService) {
   const isPlaying = !elements.video.paused;
@@ -146,6 +169,7 @@ export function syncTransportUI(playerService) {
   elements.loopBtn.dataset.mode = playerService.loopMode;
   elements.loopBtn.setAttribute('aria-label', LOOP_LABELS[playerService.loopMode]);
   elements.loopBtn.title = LOOP_LABELS[playerService.loopMode];
+  syncControlsAvailability(playerService);
 }
 
 // Render the playlist and wire item selection.
@@ -160,7 +184,7 @@ export function renderPlaylist(playerService) {
 
     const row = document.createElement('button');
     row.type = 'button';
-    row.className = 'row';
+    row.className = 'row-main';
     row.dataset.index = String(index);
     row.title = `${item.name} \u2013 ${item.type}`;
 
@@ -184,8 +208,27 @@ export function renderPlaylist(playerService) {
       // Auto-collapse the rail on small screens after selection.
       if (window.matchMedia(RAIL_MEDIA_QUERY).matches) setRailCollapsed(true);
     });
-    li.appendChild(row);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'row-remove';
+    removeBtn.dataset.index = String(index);
+    removeBtn.setAttribute('aria-label', `Remove ${item.name}`);
+    removeBtn.title = 'Remove from playlist';
+    removeBtn.textContent = '×';
+    removeBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      playerService.removeItem(index);
+    });
+
+    const rowWrap = document.createElement('div');
+    rowWrap.className = 'row';
+    rowWrap.appendChild(row);
+    rowWrap.appendChild(removeBtn);
+
+    li.appendChild(rowWrap);
     elements.playlistEl.appendChild(li);
   });
   elements.count.textContent = String(playerService.items.length);
+  syncControlsAvailability(playerService);
 }

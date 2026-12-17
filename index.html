@@ -144,7 +144,7 @@
           <div class="placeholder">
             <div class="drop-body">
               <p class="drop-title">VLC / WEB</p>
-              <p class="drop-copy">Drop files here, or <span class="kbd">Open files</span></p>
+              <p class="drop-copy">Drop files here, or use <span class="hint-label">Open files</span></p>
               <ul class="formats">
                 <li>Video</li>
                 <li>Audio</li>
@@ -176,7 +176,10 @@
           <div id="status" class="status" role="alert" hidden>
             <p class="status-title" id="statusTitle"></p>
             <p class="status-detail" id="statusDetail"></p>
-            <button type="button" class="status-action" id="statusAction" hidden></button>
+            <div class="status-actions">
+              <button type="button" class="status-action" id="statusAction" hidden></button>
+              <button type="button" class="status-dismiss" id="statusDismiss" aria-label="Dismiss message">Dismiss</button>
+            </div>
           </div>
         </div>
         <div id="controls">

@@ -29,6 +29,17 @@ button:disabled {
   cursor: default;
 }
 
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
+}
+
+button:active:not(:disabled) {
+  background: #1a1a1a;
+}
+
 .ico {
   width: 1.125rem;
   height: 1.125rem;

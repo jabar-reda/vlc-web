@@ -42,11 +42,20 @@ aside {
     color 0.12s ease;
 }
 
+#clearAll:disabled {
+  opacity: 0.45;
+}
+
 @media (hover: hover) {
-  #clearAll:hover {
-    background: var(--hover);
-    color: var(--ink);
+  #clearAll:hover:not(:disabled) {
+    background: #2a1414;
+    color: #e07a7a;
   }
+}
+
+#clearAll:active:not(:disabled) {
+  background: #3a1a1a;
+  color: #f08a8a;
 }
 
 #clearAll .ico {

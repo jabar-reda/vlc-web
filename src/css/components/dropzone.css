@@ -104,13 +104,8 @@
   color: var(--ink);
 }
 
-.kbd {
-  display: inline-block;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+.hint-label {
   color: var(--ink);
-  font-size: var(--step-2);
 }
 
 .formats {

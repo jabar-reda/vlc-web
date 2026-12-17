@@ -1,9 +1,4 @@
-import {
-  DEFAULT_ITEMS,
-  LOOP_MODES,
-  RESUME_END_MARGIN,
-  RESUME_MIN_SECONDS,
-} from './constants.js';
+import { DEFAULT_ITEMS, LOOP_MODES, RESUME_END_MARGIN, RESUME_MIN_SECONDS } from './constants.js';
 import { classify, isSupportedUrlName } from './utils.js';
 import { isSupportedSource, srtToVtt, entryName, readM3U, readPLS } from './playlist.js';
 import { itemKey, readSavedPositions, savePosition, removeSavedPosition } from './storage.js';
@@ -81,6 +76,7 @@ export class PlayerService {
 
     // Show the appropriate viewer for the item type.
     if (item.type === 'video' || item.type === 'audio') {
+      this.imageView.alt = '';
       if (item.type === 'audio') {
         this.audioTitle.textContent = item.name;
         this.audioView.style.display = 'flex';
@@ -91,6 +87,7 @@ export class PlayerService {
       this.video.load();
       this.video.play().catch(() => {});
     } else if (item.type === 'image') {
+      this.imageView.alt = item.name;
       this.imageView.style.display = 'block';
       this.imageView.src = item.url;
       this.video.removeAttribute('src');
@@ -98,6 +95,7 @@ export class PlayerService {
       this.resetSeekUI();
     } else {
       // Text/unknown: render the file contents in the text view.
+      this.imageView.alt = '';
       this.textView.style.display = 'block';
       this.video.removeAttribute('src');
       this.video.load();
@@ -125,6 +123,7 @@ export class PlayerService {
     this.video.pause();
     this.video.style.display = 'none';
     this.imageView.style.display = 'none';
+    this.imageView.alt = '';
     this.textView.style.display = 'none';
     this.audioView.style.display = 'none';
     this.placeholder.style.display = 'none';
@@ -132,6 +131,8 @@ export class PlayerService {
 
   // Reset seek/time UI for non-time-based media.
   resetSeekUI() {
+    this.seekbar.disabled = true;
+    this.seekbar.max = '100';
     this.seekbar.value = '0';
     this.seekbar.style.setProperty('--progress', '0%');
     this.currentTimeEl.textContent = '00:00';
@@ -153,6 +154,9 @@ export class PlayerService {
   stop() {
     this.video.pause();
     this.video.currentTime = 0;
+    this.seekbar.value = '0';
+    this.seekbar.style.setProperty('--progress', '0%');
+    this.currentTimeEl.textContent = '00:00';
     this.isPlaying = false;
   }
 
@@ -402,6 +406,42 @@ export class PlayerService {
     return true;
   }
 
+  // Remove one playlist item and keep playback state consistent.
+  removeItem(index) {
+    if (index < 0 || index >= this.items.length) return;
+
+    const [removed] = this.items.splice(index, 1);
+    if (removed) {
+      removeSavedPosition(removed);
+      if (removed.url && !removed.remote) URL.revokeObjectURL(removed.url);
+    }
+
+    if (this.items.length === 0) {
+      this.currentIndex = -1;
+      this.callbacks.onNowPlaying(null);
+      this.unload();
+      this.hideAllMedia();
+      this.resetSeekUI();
+      this.callbacks.onHideStatus();
+      this.placeholder.style.display = 'flex';
+      this.callbacks.onPlaylistChange();
+      return;
+    }
+
+    if (index === this.currentIndex) {
+      const nextIndex = Math.min(index, this.items.length - 1);
+      this.currentIndex = -1;
+      this.loadItem(nextIndex);
+      return;
+    }
+
+    if (index < this.currentIndex) {
+      this.currentIndex -= 1;
+    }
+
+    this.callbacks.onPlaylistChange();
+  }
+
   // Clear the playlist and release local object URLs.
   clearPlaylist() {
     this.items.forEach((item) => {
@@ -412,6 +452,7 @@ export class PlayerService {
     this.callbacks.onNowPlaying(null);
     this.unload();
     this.hideAllMedia();
+    this.resetSeekUI();
     this.callbacks.onHideStatus();
     this.placeholder.style.display = 'flex';
     this.callbacks.onPlaylistChange();
@@ -497,6 +538,7 @@ export class PlayerService {
     if (!this.imageView.getAttribute('src')) return;
     this.imageView.style.display = 'none';
     this.imageView.removeAttribute('src');
+    this.imageView.alt = '';
     this.placeholder.style.display = 'flex';
     this.callbacks.onStatus({
       title: 'This image cannot be shown',
