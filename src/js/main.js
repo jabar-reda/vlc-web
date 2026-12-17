@@ -1,8 +1,10 @@
 import { formatTime } from './utils.js';
 import { readSavedVolume, saveVolume } from './storage.js';
+import { LOOP_LABELS } from './constants.js';
 import { PlayerService } from './player-service.js';
 import { DragDropService } from './drag-drop-service.js';
 import { KeyboardService } from './keyboard-service.js';
+import { initHud, showHud } from './hud.js';
 import {
   appEl,
   elements,
@@ -58,8 +60,9 @@ if (savedVolume !== null) {
 playerService.seedDefaultItems();
 
 // Initialize input handlers.
+initHud({ hud: elements.hud, hudLabel: elements.hudLabel, hudValue: elements.hudValue });
 new DragDropService(elements.dropzone, playerService, appEl);
-new KeyboardService(playerService);
+new KeyboardService(playerService, showHud);
 
 // Playlist rail toggle (mobile).
 elements.railToggle.addEventListener('click', () => {
@@ -85,6 +88,12 @@ function setLinkFormOpen(isOpen) {
 
 elements.addLinkBtn.addEventListener('click', () => {
   setLinkFormOpen(elements.linkForm.hidden);
+});
+
+elements.linkInput.addEventListener('input', () => {
+  elements.linkInput.removeAttribute('aria-invalid');
+  elements.linkError.hidden = true;
+  elements.linkError.textContent = '';
 });
 
 // Submit a remote media link.
@@ -157,6 +166,7 @@ elements.seekbar.addEventListener('input', () => {
     elements.video.currentTime = parseFloat(elements.seekbar.value);
   }
   syncSeekProgress();
+  showHud('Seek', formatTime(elements.video.currentTime));
 });
 
 // Keep time/progress UI in sync and periodically persist the resume position.
@@ -195,20 +205,25 @@ elements.volumeBar.addEventListener('input', () => {
   elements.volumeBar.style.setProperty('--vol', `${elements.volumeBar.value}%`);
   playerService.setVolume(volume);
   updateMuteState(playerService);
+  showHud('Volume', `${Math.round(volume * 100)}%`);
 });
 
 elements.volumeBtn.addEventListener('click', () => {
+  const willMute = !playerService.getIsMuted();
   playerService.toggleMute();
   updateMuteState(playerService);
+  showHud(willMute ? 'Muted' : 'Sound on');
 });
 
 // Fullscreen toggle.
 elements.fullscreenBtn.addEventListener('click', () => {
+  const willEnterFullscreen = !document.fullscreenElement;
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {});
   } else {
     document.documentElement.requestFullscreen().catch(() => {});
   }
+  showHud(willEnterFullscreen ? 'Fullscreen' : 'Exit fullscreen');
 });
 
 document.addEventListener('fullscreenchange', () => {
@@ -219,11 +234,13 @@ document.addEventListener('fullscreenchange', () => {
 elements.shuffleBtn.addEventListener('click', () => {
   playerService.toggleShuffle();
   elements.shuffleBtn.classList.toggle('active', playerService.isShuffled);
+  showHud('Shuffle', playerService.isShuffled ? 'On' : 'Off');
 });
 
 elements.loopBtn.addEventListener('click', () => {
   playerService.cycleLoop();
   syncTransportUI(playerService);
+  showHud('Loop', LOOP_LABELS[playerService.loopMode]);
 });
 
 // Persist state and release local object URLs on unload.

@@ -23,6 +23,9 @@ export const elements = {
   statusDetail: document.getElementById('statusDetail'),
   statusAction: document.getElementById('statusAction'),
   statusDismiss: document.getElementById('statusDismiss'),
+  hud: document.getElementById('hud'),
+  hudLabel: document.getElementById('hudLabel'),
+  hudValue: document.getElementById('hudValue'),
   playBtn: document.getElementById('playBtn'),
   prevBtn: document.getElementById('prevBtn'),
   nextBtn: document.getElementById('nextBtn'),
@@ -66,6 +69,30 @@ export function setNowPlaying(item) {
   elements.nowPlaying.appendChild(document.createTextNode(` \u2013 ${item.name}`));
 }
 
+let statusHideTimer = 0;
+let statusDismissTimer = 0;
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function clearStatusTimers() {
+  if (statusHideTimer) {
+    window.clearTimeout(statusHideTimer);
+    statusHideTimer = 0;
+  }
+  if (statusDismissTimer) {
+    window.clearTimeout(statusDismissTimer);
+    statusDismissTimer = 0;
+  }
+}
+
+function finishStatusHide() {
+  elements.status.hidden = true;
+  elements.status.classList.remove('is-visible');
+  elements.statusAction.onclick = null;
+}
+
 // Show a status/error message with an optional action button.
 export function showStatus({
   title,
@@ -73,7 +100,9 @@ export function showStatus({
   actionLabel = '',
   onAction = null,
   tone = 'error',
+  duration = 0,
 }) {
+  clearStatusTimers();
   elements.status.hidden = false;
   elements.status.dataset.tone = tone;
   elements.statusTitle.textContent = title;
@@ -82,12 +111,40 @@ export function showStatus({
   elements.statusAction.hidden = !actionLabel;
   elements.statusAction.textContent = actionLabel;
   elements.statusAction.onclick = actionLabel && onAction ? onAction : null;
+
+  // Make the transition visible even when status was previously hidden.
+  elements.status.classList.remove('is-visible');
+  if (prefersReducedMotion()) {
+    elements.status.classList.add('is-visible');
+  } else {
+    window.requestAnimationFrame(() => {
+      elements.status.classList.add('is-visible');
+    });
+  }
+
+  if (duration > 0 && tone === 'notice') {
+    statusHideTimer = window.setTimeout(() => {
+      statusHideTimer = 0;
+      hideStatus();
+    }, duration);
+  }
 }
 
 // Hide the status message.
 export function hideStatus() {
-  elements.status.hidden = true;
-  elements.statusAction.onclick = null;
+  clearStatusTimers();
+  if (elements.status.hidden) return;
+
+  if (prefersReducedMotion()) {
+    finishStatusHide();
+    return;
+  }
+
+  elements.status.classList.remove('is-visible');
+  statusDismissTimer = window.setTimeout(() => {
+    statusDismissTimer = 0;
+    finishStatusHide();
+  }, 180);
 }
 
 elements.statusDismiss.addEventListener('click', hideStatus);
@@ -218,7 +275,15 @@ export function renderPlaylist(playerService) {
     removeBtn.textContent = '×';
     removeBtn.addEventListener('click', (event) => {
       event.stopPropagation();
-      playerService.removeItem(index);
+      if (removeBtn.disabled) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        playerService.removeItem(index);
+        return;
+      }
+      removeBtn.disabled = true;
+      li.classList.add('is-removing');
+      window.setTimeout(() => playerService.removeItem(index), 120);
     });
 
     const rowWrap = document.createElement('div');

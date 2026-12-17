@@ -54,8 +54,10 @@
   font-size: var(--step-2);
   color: var(--dim);
   transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) ease;
 }
 
 .app-header button.primary {

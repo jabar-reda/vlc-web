@@ -20,7 +20,7 @@
 }
 
 #app.is-dragging #dropzone::before {
-  content: 'Drop to play';
+  content: attr(data-drag-label);
   position: absolute;
   top: 0.9rem;
   left: 50%;
@@ -34,6 +34,10 @@
   font-size: var(--step-1);
   letter-spacing: 0.02em;
   pointer-events: none;
+}
+
+#app.is-dragging #dropzone:not([data-drag-label])::before {
+  content: 'Drop to play';
 }
 
 .placeholder {

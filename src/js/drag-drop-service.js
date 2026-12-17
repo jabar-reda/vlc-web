@@ -12,12 +12,14 @@ export class DragDropService {
       e.preventDefault();
       this.dragDepth += 1;
       this.app.classList.add('is-dragging');
+      this.updateDragCount(e);
     });
 
     document.addEventListener('dragover', (e) => {
       if (!this.acceptsDrag(e)) return;
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      this.updateDragCount(e);
     });
 
     document.addEventListener('dragleave', () => {
@@ -82,6 +84,36 @@ export class DragDropService {
     this.dragDepth = 0;
     this.app.classList.remove('is-dragging');
     this.dropzone.classList.remove('dragover');
+    delete this.dropzone.dataset.dragCount;
+    delete this.dropzone.dataset.dragLabel;
+  }
+
+  getFileCount(event) {
+    const data = event.dataTransfer;
+    if (!data) return 0;
+    const items = Array.from(data.items || []).filter((item) => item.kind === 'file');
+    if (items.length) return items.length;
+    if (data.files && data.files.length) return data.files.length;
+    return 0;
+  }
+
+  updateDragCount(event) {
+    const count = this.getFileCount(event);
+    if (count > 0) {
+      this.dropzone.dataset.dragCount = String(count);
+      this.dropzone.dataset.dragLabel = count === 1 ? 'Drop 1 file to play' : `Drop ${count} files to play`;
+      return;
+    }
+
+    const types = Array.from(event.dataTransfer?.types || []);
+    if (types.includes('Files')) {
+      delete this.dropzone.dataset.dragCount;
+      this.dropzone.dataset.dragLabel = 'Drop files to play';
+      return;
+    }
+
+    delete this.dropzone.dataset.dragCount;
+    this.dropzone.dataset.dragLabel = 'Drop link to play';
   }
 
   // Prefer dropped files; fall back to the first dropped URI.

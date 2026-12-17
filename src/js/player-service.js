@@ -103,6 +103,16 @@ export class PlayerService {
       this.loadTextFile(item);
     }
 
+    // Immediate feedback for remote loads.
+    if (item.remote && !item.isDefault) {
+      this.callbacks.onStatus({
+        tone: 'notice',
+        title: item.type === 'text' ? 'Loading text...' : 'Loading media...',
+        detail: item.name,
+        duration: 1500,
+      });
+    }
+
     // Update the "Now playing" label.
     this.callbacks.onNowPlaying(item);
     this.callbacks.onPlaylistChange();
@@ -195,6 +205,12 @@ export class PlayerService {
       this.video.appendChild(track);
       this.subtitleTrack = track;
       track.track.mode = 'showing';
+      this.callbacks.onStatus({
+        tone: 'notice',
+        title: 'Subtitle attached',
+        detail: file.name,
+        duration: 1800,
+      });
     } catch {
       this.callbacks.onStatus({
         title: 'Could not read the subtitle file',
@@ -362,8 +378,16 @@ export class PlayerService {
     if (skipped > 0) {
       this.callbacks.onStatus({
         tone: 'notice',
-        title: 'Some entries were skipped',
-        detail: `${skipped} entries were skipped because only http and https links can be played.`,
+        title: entries.length > 0 ? `Added ${entries.length}, skipped ${skipped}` : 'Some entries were skipped',
+        detail: `${skipped} ${skipped === 1 ? 'entry was' : 'entries were'} skipped because only http and https links can be played.`,
+        duration: 3500,
+      });
+    } else if (entries.length > 0) {
+      this.callbacks.onStatus({
+        tone: 'notice',
+        title: `${entries.length} ${entries.length === 1 ? 'file added' : 'files added'}`,
+        detail: '',
+        duration: 1800,
       });
     }
 
@@ -403,6 +427,12 @@ export class PlayerService {
     const item = { name: fileName, type: classify(fileName), remote: true, url: trimmed };
     this.items.push(item);
     this.loadItem(this.items.length - 1);
+    this.callbacks.onStatus({
+      tone: 'notice',
+      title: 'Link added',
+      detail: fileName,
+      duration: 1800,
+    });
     return true;
   }
 
@@ -444,6 +474,7 @@ export class PlayerService {
 
   // Clear the playlist and release local object URLs.
   clearPlaylist() {
+    const hadItems = this.items.length > 0;
     this.items.forEach((item) => {
       if (item.url && !item.remote) URL.revokeObjectURL(item.url);
     });
@@ -456,11 +487,20 @@ export class PlayerService {
     this.callbacks.onHideStatus();
     this.placeholder.style.display = 'flex';
     this.callbacks.onPlaylistChange();
+    if (hadItems) {
+      this.callbacks.onStatus({
+        tone: 'notice',
+        title: 'Playlist cleared',
+        detail: '',
+        duration: 1500,
+      });
+    }
   }
 
   // Fetch and display a text file's contents.
   async loadTextFile(item) {
     const MAX_TEXT_BYTES = 2 * 1024 * 1024; // 2 MB safety limit
+    this.textView.textContent = 'Loading…';
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 10000) : null;
 

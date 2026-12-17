@@ -1,0 +1,48 @@
+/* Action HUD */
+
+.hud {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 4;
+  transform: translate(-50%, 0.35rem);
+  min-width: 7.5rem;
+  max-width: min(18rem, calc(100% - 2rem));
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgb(10, 10, 10, 0.92);
+  color: var(--ink-strong);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--dur-mid) var(--ease-out),
+    transform var(--dur-mid) var(--ease-out);
+}
+
+.hud.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.hud-label {
+  font-size: var(--step-2);
+  color: var(--ink-strong);
+  letter-spacing: 0.02em;
+}
+
+.hud-value {
+  margin-top: 0.15rem;
+  font-size: var(--step-1);
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-value[hidden] {
+  display: none;
+}

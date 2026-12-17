@@ -12,6 +12,16 @@
   padding: 2rem;
   background: rgb(0, 0, 0, 0.78);
   text-align: center;
+  opacity: 0;
+  transform: scale(0.98);
+  transition:
+    opacity var(--dur-mid) var(--ease-out),
+    transform var(--dur-mid) var(--ease-out);
+}
+
+.status.is-visible {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .status[hidden] {
@@ -72,6 +82,11 @@
   border-bottom: 1px solid var(--line);
   background: #101010;
   text-align: left;
+  transform: translateY(-100%);
+}
+
+.status[data-tone='notice'].is-visible {
+  transform: translateY(0);
 }
 
 .status[data-tone='notice'] .status-title {

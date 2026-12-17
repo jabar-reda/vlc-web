@@ -25,6 +25,13 @@
   font: inherit;
   -webkit-user-select: text;
   user-select: text;
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.link-form input.is-success {
+  border-color: #6f6f6f;
 }
 
 .link-form input::placeholder {
@@ -57,4 +64,9 @@
   grid-column: 1 / -1;
   font-size: var(--step-1);
   color: var(--dim);
+  transition: opacity var(--dur-fast) ease;
+}
+
+.link-error[hidden] {
+  display: none;
 }

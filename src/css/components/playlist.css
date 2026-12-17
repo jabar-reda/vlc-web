@@ -20,6 +20,15 @@
   color: #a6a6a6;
   direction: ltr;
   text-align: left;
+  transition:
+    opacity var(--dur-fast) ease,
+    transform var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+#playlist li.is-removing {
+  opacity: 0;
+  transform: translateX(0.35rem);
 }
 
 #playlist li .row {
@@ -42,8 +51,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 #playlist li .row-remove {
@@ -57,8 +67,9 @@
   line-height: 1;
   border-radius: 0;
   transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
 }
 
 @media (hover: hover) {
