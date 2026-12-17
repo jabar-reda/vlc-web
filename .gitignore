@@ -1,3 +1,9 @@
 _backup/
 node_modules/
 .superpowers/
+
+# Capacitor / APK build outputs
+apk/www/
+apk/android/
+*.keystore
+keystore.b64.txt

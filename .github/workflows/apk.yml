@@ -1,0 +1,197 @@
+name: Build Android APK
+
+on:
+  push:
+    tags:
+      - 'v0.0.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version as 0.0.x (example: 0.0.1)'
+        required: true
+        default: '0.0.1'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vlc-web-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
+      KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS || 'vlcweb' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install APK build dependencies
+        working-directory: apk
+        run: npm ci
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$INPUT_VERSION"
+          fi
+          if [[ ! "$VERSION" =~ ^0\.0\.([1-9][0-9]*)$ ]]; then
+            echo "::error::Version must match 0.0.x (example: 0.0.1)."
+            exit 1
+          fi
+          PATCH="${VERSION##*.}"
+          VERSION_CODE=$((PATCH))
+          if (( VERSION_CODE < 1 || VERSION_CODE > 2100000000 )); then
+            echo "::error::versionCode is out of range."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building VLC Web v$VERSION (versionCode=$VERSION_CODE)"
+
+      - name: Prepare web assets
+        run: |
+          set -euo pipefail
+          mkdir -p apk/www
+          cp index.html apk/www/
+          cp -r src apk/www/src
+          cp -r assets apk/www/assets
+
+      - name: Add Android platform
+        working-directory: apk
+        run: npx cap add android
+
+      - name: Generate app icons and splash
+        working-directory: apk
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'
+
+      - name: Validate signing secrets
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE or ANDROID_KEYSTORE_PASSWORD secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > vlcweb.keystore
+          if [ ! -s vlcweb.keystore ]; then
+            echo "::error::ANDROID_KEYSTORE secret is empty or invalid base64."
+            exit 1
+          fi
+          if keytool -list -keystore vlcweb.keystore -storepass "$KEYSTORE_PASSWORD" -alias "$KEYSTORE_ALIAS" >/dev/null 2>&1; then
+            echo "Keystore OK (alias: $KEYSTORE_ALIAS)."
+          else
+            FOUND_ALIAS=$(keytool -list -keystore vlcweb.keystore -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | sed -n 's/^\([^,]*\),.*PrivateKeyEntry.*/\1/p' | head -n 1)
+            if [ -n "$FOUND_ALIAS" ]; then
+              echo "KEYSTORE_ALIAS=$FOUND_ALIAS" >> "$GITHUB_ENV"
+              echo "Keystore OK (using detected alias: $FOUND_ALIAS)."
+            else
+              echo "::error::Could not read keystore. Check password/keystore."
+              exit 1
+            fi
+          fi
+
+      - name: Patch Android version and signing
+        working-directory: apk
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          VERSION_NAME: ${{ steps.version.outputs.version }}
+        run: python3 sign-android.py
+
+      - name: Build release APK
+        run: |
+          set -euo pipefail
+          chmod +x apk/android/gradlew
+          cd apk/android
+          ./gradlew --no-daemon assembleRelease
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/vlcweb.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
+      - name: Verify APK and create checksum
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          SOURCE_APK="apk/android/app/build/outputs/apk/release/app-release.apk"
+          APK="dist/vlc-web-v${VERSION}.apk"
+          mkdir -p dist
+          if [ ! -s "$SOURCE_APK" ]; then
+            echo "::error::APK was not produced."
+            exit 1
+          fi
+          cp "$SOURCE_APK" "$APK"
+          APSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$APSIGNER" ]; then
+            "$APSIGNER" verify --verbose "$APK"
+          else
+            jarsigner -verify "$APK" >/dev/null
+          fi
+          sha256sum "$APK" | awk '{print $1}' > "${APK}.sha256"
+          echo "SHA-256: $(cat "${APK}.sha256")"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: vlc-web-v${{ steps.version.outputs.version }}
+          path: |
+            dist/*.apk
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "dist/vlc-web-v${VERSION}.apk#VLC Web v${VERSION} APK" \
+              "dist/vlc-web-v${VERSION}.apk.sha256#SHA-256 checksum" \
+              --clobber
+          else
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              gh release create "$TAG" \
+                "dist/vlc-web-v${VERSION}.apk#VLC Web v${VERSION} APK" \
+                "dist/vlc-web-v${VERSION}.apk.sha256#SHA-256 checksum" \
+                --title "VLC Web v${VERSION}" \
+                --generate-notes \
+                --verify-tag
+            else
+              gh release create "$TAG" \
+                "dist/vlc-web-v${VERSION}.apk#VLC Web v${VERSION} APK" \
+                "dist/vlc-web-v${VERSION}.apk.sha256#SHA-256 checksum" \
+                --title "VLC Web v${VERSION}" \
+                --generate-notes \
+                --target "$GITHUB_SHA"
+            fi
+          fi
+
+      - name: Clean up keystore
+        if: always()
+        run: rm -f vlcweb.keystore
