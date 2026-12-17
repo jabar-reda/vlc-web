@@ -1,0 +1,290 @@
+/* Transport */
+
+#controls {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 1.125rem calc(0.8rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.now-playing {
+  min-height: 1.05rem;
+  font-size: var(--step-2);
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.now-playing .t {
+  color: var(--ink-strong);
+}
+
+.seekRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.time {
+  min-width: 3.25rem;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+}
+
+.time-current {
+  color: var(--ink);
+  text-align: right;
+}
+
+.time-total {
+  text-align: left;
+}
+
+#seekbar,
+#volumeBar {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+#seekbar {
+  flex: 1;
+  min-width: 0;
+  height: 1.25rem;
+
+  --progress: 0%;
+}
+
+#seekbar:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#seekbar::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--ink) var(--progress), var(--line) var(--progress));
+}
+
+#seekbar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.12s ease;
+}
+
+#seekbar:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+@media (hover: hover) {
+  #seekbar:hover::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
+}
+
+#seekbar::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+#seekbar::-moz-range-progress {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+#seekbar::-moz-range-thumb {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.transport,
+.modes,
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.modes {
+  margin-left: auto;
+}
+
+.volume {
+  gap: 0.35rem;
+  margin-left: 0.5rem;
+}
+
+.transport button,
+.modes button,
+.volume button {
+  width: 2.375rem;
+  height: 2.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0b0b0;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+@media (hover: hover) {
+  .transport button:hover,
+  .modes button:hover,
+  .volume button:hover {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
+}
+
+.buttons button.active {
+  background: var(--ink);
+  color: #000;
+}
+
+.buttons .ico {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+#playBtn {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 0.15rem;
+  background: var(--ink);
+  color: #000;
+}
+
+@media (hover: hover) {
+  #playBtn:hover {
+    background: var(--ink-strong);
+    color: #000;
+  }
+}
+
+#playBtn .ico {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Icon swaps */
+
+#playBtn .ico-pause {
+  display: none;
+}
+
+#playBtn.is-playing .ico-play {
+  display: none;
+}
+
+#playBtn.is-playing .ico-pause {
+  display: block;
+}
+
+#volumeBtn .ico-vol-off {
+  display: none;
+}
+
+#volumeBtn.is-muted .ico-vol-on {
+  display: none;
+}
+
+#volumeBtn.is-muted .ico-vol-off {
+  display: block;
+}
+
+#fullscreenBtn .ico-min {
+  display: none;
+}
+
+#fullscreenBtn.is-fullscreen .ico-max {
+  display: none;
+}
+
+#fullscreenBtn.is-fullscreen .ico-min {
+  display: block;
+}
+
+#loopBtn .ico-loop-one {
+  display: none;
+}
+
+#loopBtn[data-mode='one'] .ico-loop {
+  display: none;
+}
+
+#loopBtn[data-mode='one'] .ico-loop-one {
+  display: block;
+}
+
+/* Volume */
+
+#volumeBar {
+  width: 5.5rem;
+  height: 1rem;
+
+  --vol: 100%;
+}
+
+#volumeBar.is-muted {
+  opacity: 0.4;
+}
+
+#volumeBar::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--ink) var(--vol), var(--line) var(--vol));
+}
+
+#volumeBar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -3px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+#volumeBar::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+#volumeBar::-moz-range-progress {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+#volumeBar::-moz-range-thumb {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}

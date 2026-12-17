@@ -1,67 +1,88 @@
-﻿# VLC Web
+# VLC Web
+
+A minimalist, black-and-white web media player inspired by VLC.  
+Runs in the browser with vanilla JavaScript (ES modules) and zero runtime dependencies.
 
 <p align="center">
   <a href="https://jabar-reda.github.io/vlc-web/">
-    <img src="assets/vlc512x512.png" alt="VLC Web" width="128">
+    <img src="assets/vlc512x512.png" alt="VLC Web logo" width="128">
   </a>
 </p>
 
-<p align="center">A minimalist, black-and-white web media player inspired by VLC.</p>
-
 <p align="center">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
   <a href="https://jabar-reda.github.io/vlc-web/"><img alt="Live demo" src="https://img.shields.io/website?url=https%3A%2F%2Fjabar-reda.github.io%2Fvlc-web%2F&label=live%20demo&style=flat-square"></a>
-  <a href="app.js"><img alt="JS: vanilla" src="https://img.shields.io/badge/JS-vanilla%20zero%20deps-yellow?style=flat-square"></a>
+  <img alt="JavaScript: vanilla ES modules" src="https://img.shields.io/badge/JS-vanilla%20ES%20modules-yellow?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> |
-  <a href="READMEs/README.ar.md">العربية</a> |
-  <a href="READMEs/README.fr.md">Français</a> |
-  <a href="READMEs/README.es.md">Español</a> |
-  <a href="READMEs/README.de.md">Deutsch</a> |
-  <a href="READMEs/README.zh.md">中文</a>
+  <a href="https://jabar-reda.github.io/vlc-web/">Live demo</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#development">Development</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-[![VLC Web screenshot](assets/screenshot.png)](https://jabar-reda.github.io/vlc-web/)
+## Overview
 
----
+VLC Web is a static web app for playing local media files and supported remote links in a clean VLC-inspired interface. It supports video, audio, images, text files, subtitles, and playlists.
 
-## How to use
-
-###  Online (GitHub Pages)
-
-Open **https://jabar-reda.github.io/vlc-web/** in any browser. That's it — works over HTTPS from anywhere.
-
-###  Local (file://)
-
-Double-click `index.html` (or open it in any browser via `file://`). No dependencies, no `npm install`, no build step.
+- **Live demo:** https://jabar-reda.github.io/vlc-web/
+- **Tech:** HTML, CSS, vanilla JavaScript (ES modules)
+- **Runtime dependencies:** none
 
 ## Features
 
-| Feature | Description |
+| Feature | Details |
 | --- | --- |
-|  Video /  Audio | HTML5 playback of common web formats (MP4, WebM, MP3, WAV, OGG, …), with a dedicated audio view |
-|  Images | View PNG, JPG, GIF, WebP, SVG and more |
-|  Text | Read TXT, MD, CSV, JSON, logs… |
-|  Subtitles | Attach a `.vtt` or `.srt` file to the video that is playing |
-|  Playlists | Open `.m3u` / `.m3u8` / `.pls` files (local and remote URLs) |
-|  Remote streams | Drop or load an HTTP(S) link and stream it directly (http/https, media extension required), from the header button on touch devices |
-|  Drag & drop | Drop any number of files anywhere in the window |
-|  Playlist | Click any item to play, auto-advance, clear with one button, collapses on small screens |
-|  Shuffle /  Loop | Random order, or loop one item / the whole playlist |
-|  Transport | Play / pause, stop, previous / next, ±10s seeking |
-|  Volume | Volume slider with mute toggle; the level is remembered |
-|  Resume | The playback position is remembered for each item |
-|  Fullscreen | One-click fullscreen with an auto-updating icon |
+| Media playback | HTML5 playback for common video/audio formats your browser can decode |
+| Image & text viewer | View images and common text/data files in the same player |
+| Playlists | Open `.m3u` / `.m3u8` / `.pls` files (local and remote `http(s)` entries) |
+| Subtitles | Attach `.vtt` or `.srt` subtitles to the current video (`.srt` is converted in memory) |
+| Drag & drop | Drop files anywhere in the window |
+| Remote links | Add a direct `http(s)` media/text URL from the header link button |
+| Playback controls | Play/pause, stop, previous/next, 10s seek, volume/mute, fullscreen |
+| Modes | Shuffle, loop one / loop all |
+| Persistence | Remembers volume and playback position per item |
+
+## Quick start
+
+### Use online
+
+Open the live demo: **https://jabar-reda.github.io/vlc-web/**
+
+### Run locally (source)
+
+The source app uses ES modules, so it must be served over HTTP. Opening `index.html` directly via `file://` will not work.
+
+From the project root, run a static server (example):
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000/`.
+
+> Any simple static HTTP server works. Use the command that fits your environment.
+
+### Run as a standalone file (build)
+
+To generate a single-file version that can be opened directly:
+
+```bash
+npm install
+npm run build
+```
+
+This creates `app.html` in the project root (JS/CSS inlined; assets are still referenced from `./assets/`).
 
 ## Keyboard shortcuts
 
 | Key | Action |
 | --- | --- |
 | `Space` | Play / pause |
-| `` / `` | Rewind / forward 10s |
-| `` / `` | Volume up / down |
+| `←` / `→` | Rewind / forward 10s |
+| `↑` / `↓` | Volume up / down |
 | `N` / `P` | Next / previous |
 | `M` | Mute / unmute |
 | `F` | Toggle fullscreen |
@@ -69,43 +90,77 @@ Double-click `index.html` (or open it in any browser via `file://`). No dependen
 
 ## Supported formats
 
-Everything the browser's media stack supports is accepted by the file picker and the drop zone:
+The file picker and drop zone accept files by extension. Actual playback depends on what your browser can decode.
 
-- **Video**: MP4 (H.264), WebM (VP8/VP9), MKV, AVI, MOV, OGV, MPEG, M2TS, TS, FLV, WMV, 3GP and more.
-- **Audio**: MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, WMA, AIFF, MIDI, AMR and more.
-- **Images**: PNG, JPG, GIF, WebP, SVG, BMP, ICO, AVIF, TIFF, JXL.
-- **Text / data**: TXT, MD, CSV, JSON, XML, log files, and any extension — unknown files open as text.
-- **Subtitles**: VTT and SRT, attached to the video that is playing (SRT is converted in memory).
-- **Playlists**: M3U, M3U8, PLS.
+- **Video:** MP4, WebM, OGG/OGV, MOV, MKV, AVI, M4V, 3GP
+- **Audio:** MP3, WAV, FLAC, AAC, M4A, OGG/OGA, OPUS, WMA, WebA
+- **Images:** JPG/JPEG, PNG, GIF, WebP, BMP, SVG, AVIF, ICO, TIFF
+- **Text / data:** TXT, MD, CSV, JSON, XML, HTML, CSS, JS, TS, PY, SH, YAML/YML, INI, CONF, TOML, LOG, and more (unknown extensions open in the text viewer)
+- **Subtitles:** VTT, SRT (attached to the current video)
+- **Playlists:** M3U, M3U8, PLS
 
-> **Note**: The browser can only play what it supports natively. Rare containers such as MKV, AVI or FLAC are added to the playlist but may not decode without a codec plugin. For those, use the desktop VLC application. Dropping a link directly accepts `http(s)` only — the link is classified by its path extension, so it needs a supported media extension; other protocols are rejected with a message. Playlist entries that are not `http(s)` are skipped and reported with a count.
+## Known limitations
 
-## Design
+- Browser support depends on local codecs. Some containers (for example MKV/AVI/FLAC) may be listed but fail to decode in some browsers.
+- Remote links added directly must use `http(s)` and end with a supported media/text extension (for example `.mp4`, `.mp3`, `.png`, `.txt`).
+- Playlist entries that are not `http(s)` are skipped and reported.
 
-- Pure black & white palette with subtle grey for secondary elements.
-- Monospace typography for a technical, terminal-like feel.
-- **Lucide** line icons (https://lucide.dev) — stroke-based SVGs inlined in `index.html` that use `currentColor`, so they adapt automatically to the white-on-black theme, including inverted active states.
+## Development
 
-## Architecture
+### Requirements
 
-Everything runs from a single `app.js` classic `<script>`, because browsers block ES module `import`s on `file://`. One bundled file keeps the player working with zero build tools, zero dependencies and no server. UI state is updated from media events (`timeupdate`, `play`/`pause`, `loadedmetadata`/`durationchange`, `volumechange`), the playlist re-renders when its contents or the current item change, and files are loaded through `URL.createObjectURL` with object URLs revoked on unload.
+- Node.js (for dev tools: tests/lint/format/build)
+- npm (this project uses npm scripts; no `npx` needed)
+
+### Install
+
+```bash
+npm install
+```
+
+### Useful commands
+
+```bash
+npm test            # Run Node built-in tests (node:test)
+npm run lint        # ESLint on src/js and tests
+npm run lint:css    # Stylelint on src/css
+npm run format      # Prettier --write
+npm run format:check
+npm run build       # Build standalone app.html
+```
 
 ## Project structure
 
-```
+```text
 vlc-web/
-├── index.html   # page markup + inline SVG icons
-├── style.css    # styling (monochrome, monospace UI)
-├── app.js       # all player logic (single file, no imports)
-└── assets/      # logo, favicon, screenshot
+├── index.html                 # Source page (loads ES modules)
+├── app.html                   # Generated standalone build (npm run build)
+├── src/
+│   ├── js/                    # App logic (entry: main.js)
+│   └── css/                   # Styles (entry: main.css)
+├── tests/                     # Node built-in tests (*.test.mjs)
+├── scripts/build.mjs          # Build script (esbuild -> app.html)
+├── assets/                    # Icons and images
+└── package.json               # npm scripts and devDependencies
 ```
 
-## Browser support
+### Architecture (short)
 
-- Works in modern Chrome, Edge, Firefox and Safari — desktop and mobile.
-- Runs fully from `file://` — no server required.
-- Plays whatever your browser's media stack supports natively (see [Supported formats](#supported-formats)).
+- `src/js/main.js` is the composition root (wires services, DOM, events).
+- `src/js/player-service.js` manages playback/playlist state.
+- `src/js/ui.js` handles DOM references and rendering.
+- `src/js/drag-drop-service.js` and `src/js/keyboard-service.js` handle input.
+- Pure helpers live in `constants.js`, `utils.js`, `playlist.js`, and `storage.js`.
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## Support
+
+- Open an issue for bugs or feature requests.
+- For security concerns, avoid posting sensitive details publicly.
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+[MIT](LICENSE)

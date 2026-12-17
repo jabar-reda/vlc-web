@@ -1,0 +1,55 @@
+/* Playlist */
+
+aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.playlist-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.playlist-title {
+  font-size: var(--step-2);
+  color: var(--dim);
+}
+
+#count {
+  margin-left: 0.3rem;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#clearAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.4rem;
+  font-size: var(--step-1);
+  color: var(--faint);
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+@media (hover: hover) {
+  #clearAll:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+}
+
+#clearAll .ico {
+  width: 0.75rem;
+  height: 0.75rem;
+}

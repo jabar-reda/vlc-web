@@ -2,6 +2,7 @@
 
 :root {
   color-scheme: dark;
+
   --bg: #000;
   --panel: #070707;
   --panel-raised: #101010;
@@ -12,7 +13,7 @@
   --line: #232323;
   --line-soft: #161616;
   --hover: #131313;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Consolas', 'Liberation Mono', monospace;
   --step-1: 0.6875rem;
   --step-2: 0.75rem;
   --step-3: 0.8125rem;
@@ -125,12 +126,9 @@ button:disabled {
   padding: 0 0.75rem;
   font-size: var(--step-2);
   color: var(--dim);
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-
-.app-header button:hover {
-  background: var(--hover);
-  color: var(--ink);
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .app-header button.primary {
@@ -139,9 +137,16 @@ button:disabled {
   font-weight: 600;
 }
 
-.app-header button.primary:hover {
-  background: var(--ink-strong);
-  color: #000;
+@media (hover: hover) {
+  .app-header button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .app-header button.primary:hover {
+    background: var(--ink-strong);
+    color: #000;
+  }
 }
 
 .app-header .ico {
@@ -186,7 +191,7 @@ button:disabled {
   color: var(--faint);
 }
 
-.link-form input[aria-invalid="true"] {
+.link-form input[aria-invalid='true'] {
   border-color: var(--ink);
 }
 
@@ -196,12 +201,16 @@ button:disabled {
   border: 1px solid var(--line);
   color: var(--ink);
   font-size: var(--step-2);
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
 }
 
-.link-submit:hover {
-  background: var(--hover);
-  border-color: var(--ink);
+@media (hover: hover) {
+  .link-submit:hover {
+    background: var(--hover);
+    border-color: var(--ink);
+  }
 }
 
 .link-error {
@@ -248,7 +257,7 @@ main {
 }
 
 #app.is-dragging #dropzone::before {
-  content: "Drop to play";
+  content: 'Drop to play';
   position: absolute;
   top: 0.9rem;
   left: 50%;
@@ -279,7 +288,7 @@ main {
 
 .placeholder::before,
 .placeholder::after {
-  content: "";
+  content: '';
   position: absolute;
   width: 1rem;
   height: 1rem;
@@ -380,7 +389,7 @@ main {
   color: var(--ink);
   font: 400 var(--step-3) / 1.6 var(--mono);
   white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: break-word;
   display: none;
   -webkit-user-select: text;
   user-select: text;
@@ -428,7 +437,7 @@ main {
   font-size: var(--step-6);
   line-height: 1.15;
   color: var(--ink-strong);
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .audio-meter {
@@ -445,7 +454,9 @@ main {
   background: var(--line);
   transform: scaleY(0.14);
   transform-origin: bottom;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 #audioView.is-playing .audio-meter span {
@@ -495,7 +506,7 @@ main {
   justify-content: center;
   gap: 0.55rem;
   padding: 2rem;
-  background: rgba(0, 0, 0, 0.78);
+  background: rgb(0, 0, 0, 0.78);
   text-align: center;
 }
 
@@ -523,18 +534,21 @@ main {
   border: 1px solid var(--line);
   color: var(--ink);
   font-size: var(--step-2);
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
 }
 
-.status-action:hover {
-  background: var(--hover);
-  border-color: var(--ink);
+@media (hover: hover) {
+  .status-action:hover {
+    background: var(--hover);
+    border-color: var(--ink);
+  }
 }
 
-.status[data-tone="notice"] {
-  inset: 0 0 auto 0;
-  flex-direction: row;
-  flex-wrap: wrap;
+.status[data-tone='notice'] {
+  inset: 0 0 auto;
+  flex-flow: row wrap;
   justify-content: center;
   gap: 0.6rem;
   padding: 0.6rem 1rem;
@@ -543,12 +557,12 @@ main {
   text-align: left;
 }
 
-.status[data-tone="notice"] .status-title {
+.status[data-tone='notice'] .status-title {
   font-size: var(--step-2);
   font-weight: 500;
 }
 
-.status[data-tone="notice"] .status-detail {
+.status[data-tone='notice'] .status-detail {
   font-size: var(--step-1);
 }
 
@@ -612,6 +626,7 @@ main {
   flex: 1;
   min-width: 0;
   height: 1.25rem;
+
   --progress: 0%;
 }
 
@@ -637,9 +652,14 @@ main {
   transition: transform 0.12s ease;
 }
 
-#seekbar:hover::-webkit-slider-thumb,
 #seekbar:focus-visible::-webkit-slider-thumb {
   transform: scale(1.2);
+}
+
+@media (hover: hover) {
+  #seekbar:hover::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
 }
 
 #seekbar::-moz-range-track {
@@ -694,14 +714,18 @@ main {
   align-items: center;
   justify-content: center;
   color: #b0b0b0;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
-.transport button:hover,
-.modes button:hover,
-.volume button:hover {
-  background: var(--hover);
-  color: var(--ink-strong);
+@media (hover: hover) {
+  .transport button:hover,
+  .modes button:hover,
+  .volume button:hover {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
 }
 
 .buttons button.active {
@@ -722,9 +746,11 @@ main {
   color: #000;
 }
 
-#playBtn:hover {
-  background: var(--ink-strong);
-  color: #000;
+@media (hover: hover) {
+  #playBtn:hover {
+    background: var(--ink-strong);
+    color: #000;
+  }
 }
 
 #playBtn .ico {
@@ -774,11 +800,11 @@ main {
   display: none;
 }
 
-#loopBtn[data-mode="one"] .ico-loop {
+#loopBtn[data-mode='one'] .ico-loop {
   display: none;
 }
 
-#loopBtn[data-mode="one"] .ico-loop-one {
+#loopBtn[data-mode='one'] .ico-loop-one {
   display: block;
 }
 
@@ -787,6 +813,7 @@ main {
 #volumeBar {
   width: 5.5rem;
   height: 1rem;
+
   --vol: 100%;
 }
 
@@ -869,12 +896,16 @@ aside {
   padding: 0.25rem 0.4rem;
   font-size: var(--step-1);
   color: var(--faint);
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
-#clearAll:hover {
-  background: var(--hover);
-  color: var(--ink);
+@media (hover: hover) {
+  #clearAll:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
 }
 
 #clearAll .ico {
@@ -892,7 +923,7 @@ aside {
 }
 
 #playlist:empty::after {
-  content: "Nothing queued";
+  content: 'Nothing queued';
   padding: 1rem;
   font-size: var(--step-1);
   color: var(--faint);
@@ -918,12 +949,16 @@ aside {
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
-#playlist li .row:hover {
-  background: var(--hover);
-  color: var(--ink);
+@media (hover: hover) {
+  #playlist li .row:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
 }
 
 #playlist li .row:focus-visible {
@@ -958,9 +993,14 @@ aside {
   color: var(--faint);
 }
 
-#playlist li:hover .tag,
 #playlist li.active .tag {
   color: var(--dim);
+}
+
+@media (hover: hover) {
+  #playlist li:hover .tag {
+    color: var(--dim);
+  }
 }
 
 /* Scrollbars */

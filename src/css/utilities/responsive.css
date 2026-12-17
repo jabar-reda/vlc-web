@@ -1,0 +1,103 @@
+/* Responsive */
+
+@media (max-width: 60rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+  }
+}
+
+@media (max-width: 46rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  aside {
+    width: 100%;
+    height: 32vh;
+    max-height: 17rem;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  #app.rail-collapsed aside {
+    display: none;
+  }
+
+  .app-header .rail-toggle {
+    display: inline-flex;
+  }
+
+  .app-header {
+    padding-inline: 0.8rem;
+  }
+
+  #controls {
+    padding-inline: 0.8rem;
+  }
+
+  .transport button,
+  .modes button,
+  .volume button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .app-header button {
+    height: 2.5rem;
+  }
+
+  #clearAll {
+    min-height: 2.25rem;
+  }
+
+  #volumeBar {
+    width: 4rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .logo .wordmark {
+    display: none;
+  }
+
+  .app-header button {
+    padding: 0 0.55rem;
+  }
+
+  .app-header button:not(.primary):not(#addLinkBtn) .btn-text {
+    display: none;
+  }
+
+  .buttons {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+  }
+
+  .transport {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #volumeBar {
+    display: none;
+  }
+
+  .modes {
+    margin-left: 0;
+  }
+
+  .time {
+    min-width: 2.9rem;
+  }
+
+  .formats li {
+    font-size: 0.625rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  #addLinkBtn .btn-text {
+    display: none;
+  }
+}

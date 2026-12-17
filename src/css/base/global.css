@@ -1,0 +1,56 @@
+/* Global */
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--step-3) / 1.45 var(--mono);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.ico {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  vertical-align: middle;
+  display: inline-block;
+}
+
+/* Focus and motion */
+
+/* Focus and motion */
+
+:where(button, input):focus-visible {
+  outline: 2px solid var(--ink-strong);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

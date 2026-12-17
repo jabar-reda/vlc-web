@@ -1,0 +1,23 @@
+/* Scrollbars */
+
+#playlist,
+#textView {
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+#playlist::-webkit-scrollbar,
+#textView::-webkit-scrollbar {
+  width: 8px;
+}
+
+#playlist::-webkit-scrollbar-track,
+#textView::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#playlist::-webkit-scrollbar-thumb,
+#textView::-webkit-scrollbar-thumb {
+  background: #2f2f2f;
+  border-radius: 4px;
+}

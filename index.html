@@ -8,7 +8,7 @@
   <link rel="apple-touch-icon" sizes="512x512" href="./assets/vlc512x512.png">
   <meta name="theme-color" content="#000000">
   <title>VLC &ndash; Media Player</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./src/css/main.css">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
@@ -133,9 +133,9 @@
     </header>
 
     <form id="linkForm" class="link-form" novalidate hidden>
-      <input id="linkInput" type="url" inputmode="url" placeholder="https://example.com/video.mp4" aria-label="Media link" autocomplete="off" spellcheck="false">
+      <input id="linkInput" type="url" inputmode="url" placeholder="https://example.com/video.mp4" aria-label="Media link" aria-describedby="linkError" autocomplete="off" spellcheck="false">
       <button type="submit" class="link-submit">Add</button>
-      <p class="link-error" id="linkError" hidden></p>
+      <p class="link-error" id="linkError" role="status" aria-live="polite" aria-atomic="true" hidden></p>
     </form>
 
     <main>
@@ -241,6 +241,6 @@
     </main>
   </div>
 
-  <script src="./app.js"></script>
+  <script type="module" src="./src/js/main.js"></script>
 </body>
 </html>
