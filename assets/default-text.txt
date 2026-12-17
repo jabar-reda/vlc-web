@@ -1,0 +1,35 @@
+VLC WEB - Default demo text
+
+Welcome to VLC WEB, a minimalist media player that runs
+entirely in your browser. No file is uploaded anywhere:
+everything you open stays on your own device.
+
+Included demo items
+- Default demo animation: a short animated clip saved
+  with the project (assets/default-demo.mp4).
+- Default demo image: a still frame saved with the
+  project (assets/default-image.svg).
+- Default demo text: this file (assets/default-text.txt).
+Select any item in the playlist to open it. Use Clear to
+empty the playlist; the demo items return on the next load.
+
+Supported content
+- Video: MP4, WebM, OGG/OGV, MOV, MKV, AVI, M4V, 3GP
+  (actual playback depends on your browser's codecs)
+- Audio: MP3, WAV, FLAC, AAC, M4A, OGG/OGA, OPUS, WMA, WebA
+- Images: JPG/JPEG, PNG, GIF, WebP, BMP, SVG, AVIF, ICO, TIFF
+- Text/data files open in the built-in text viewer
+- Subtitles: .vtt and .srt attached to the current video
+- Playlists: .m3u, .m3u8 and .pls files
+
+Keyboard shortcuts
+- Space: play / pause
+- ArrowLeft / ArrowRight: rewind / forward 10 seconds
+- ArrowUp / ArrowDown: volume up / down
+- N / P: next / previous item
+- M: mute / unmute
+- F: toggle fullscreen
+- S: stop
+
+Tip: you can also drag and drop files anywhere in the
+window, or open a direct http(s) media link from the header.

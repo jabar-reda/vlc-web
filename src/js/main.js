@@ -54,6 +54,9 @@ if (savedVolume !== null) {
   playerService.setVolume(savedVolume / 100);
 }
 
+// Seed the built-in demo items (shown in the playlist only until clicked).
+playerService.seedDefaultItems();
+
 // Initialize input handlers.
 new DragDropService(elements.dropzone, playerService, appEl);
 new KeyboardService(playerService);

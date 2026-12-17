@@ -41,3 +41,30 @@ export const MAX_SAVED_POSITIONS = 50;
 // Resume thresholds (seconds).
 export const RESUME_MIN_SECONDS = 3;
 export const RESUME_END_MARGIN = 5;
+
+// Built-in demo items seeded into the playlist on startup (loaded only on click).
+// Files live in assets/; remote:true marks them as fixed project assets
+// so playlist clearing never treats their URLs as revocable blob URLs.
+export const DEFAULT_ITEMS = [
+  {
+    name: 'Default demo animation',
+    type: 'video',
+    url: './assets/default-demo.mp4',
+    remote: true,
+    isDefault: true,
+  },
+  {
+    name: 'Default demo image',
+    type: 'image',
+    url: './assets/default-image.svg',
+    remote: true,
+    isDefault: true,
+  },
+  {
+    name: 'Default demo text',
+    type: 'text',
+    url: './assets/default-text.txt',
+    remote: true,
+    isDefault: true,
+  },
+];

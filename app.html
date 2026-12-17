@@ -1254,6 +1254,29 @@ aside {
   var MAX_SAVED_POSITIONS = 50;
   var RESUME_MIN_SECONDS = 3;
   var RESUME_END_MARGIN = 5;
+  var DEFAULT_ITEMS = [
+    {
+      name: "Default demo animation",
+      type: "video",
+      url: "./assets/default-demo.mp4",
+      remote: true,
+      isDefault: true
+    },
+    {
+      name: "Default demo image",
+      type: "image",
+      url: "./assets/default-image.svg",
+      remote: true,
+      isDefault: true
+    },
+    {
+      name: "Default demo text",
+      type: "text",
+      url: "./assets/default-text.txt",
+      remote: true,
+      isDefault: true
+    }
+  ];
 
   // src/js/utils.js
   function extOf(name) {
@@ -1470,6 +1493,12 @@ aside {
       this.video.addEventListener("error", () => this.handleError());
       this.imageView.addEventListener("error", () => this.handleImageError());
     }
+    // Add the built-in demo items to the playlist without loading them.
+    seedDefaultItems() {
+      if (this.items.some((item) => item.isDefault)) return;
+      this.items.push(...DEFAULT_ITEMS.map((item) => ({ ...item })));
+      this.callbacks.onPlaylistChange();
+    }
     // Load and display a playlist item by index.
     loadItem(index) {
       this.uiState.isSeeking = false;
@@ -1601,7 +1630,7 @@ aside {
     // Persist the current playback position for resumable media.
     saveCurrentPosition() {
       const item = this.items[this.currentIndex];
-      if (!item || item.type !== "video" && item.type !== "audio") return;
+      if (!item || item.isDefault || item.type !== "video" && item.type !== "audio") return;
       const time = this.video.currentTime;
       if (!isFinite(time) || time < 1) return;
       const duration = this.video.duration;
@@ -1611,7 +1640,7 @@ aside {
     // Restore a saved playback position when appropriate.
     restorePosition() {
       const item = this.items[this.currentIndex];
-      if (!item || item.type !== "video" && item.type !== "audio") return;
+      if (!item || item.isDefault || item.type !== "video" && item.type !== "audio") return;
       const saved = readSavedPositions()[itemKey(item)];
       if (!isFinite(saved) || saved < RESUME_MIN_SECONDS) return;
       const duration = this.video.duration;
@@ -2200,6 +2229,7 @@ aside {
   if (savedVolume !== null) {
     playerService.setVolume(savedVolume / 100);
   }
+  playerService.seedDefaultItems();
   new DragDropService(elements.dropzone, playerService, appEl);
   new KeyboardService(playerService);
   elements.railToggle.addEventListener("click", () => {

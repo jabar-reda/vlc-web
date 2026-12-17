@@ -1,4 +1,9 @@
-import { LOOP_MODES, RESUME_END_MARGIN, RESUME_MIN_SECONDS } from './constants.js';
+import {
+  DEFAULT_ITEMS,
+  LOOP_MODES,
+  RESUME_END_MARGIN,
+  RESUME_MIN_SECONDS,
+} from './constants.js';
 import { classify, isSupportedUrlName } from './utils.js';
 import { isSupportedSource, srtToVtt, entryName, readM3U, readPLS } from './playlist.js';
 import { itemKey, readSavedPositions, savePosition, removeSavedPosition } from './storage.js';
@@ -52,6 +57,13 @@ export class PlayerService {
     this.video.addEventListener('ended', () => this.handleEnded());
     this.video.addEventListener('error', () => this.handleError());
     this.imageView.addEventListener('error', () => this.handleImageError());
+  }
+
+  // Add the built-in demo items to the playlist without loading them.
+  seedDefaultItems() {
+    if (this.items.some((item) => item.isDefault)) return;
+    this.items.push(...DEFAULT_ITEMS.map((item) => ({ ...item })));
+    this.callbacks.onPlaylistChange();
   }
 
   // Load and display a playlist item by index.
@@ -202,7 +214,7 @@ export class PlayerService {
   // Persist the current playback position for resumable media.
   saveCurrentPosition() {
     const item = this.items[this.currentIndex];
-    if (!item || (item.type !== 'video' && item.type !== 'audio')) return;
+    if (!item || item.isDefault || (item.type !== 'video' && item.type !== 'audio')) return;
     const time = this.video.currentTime;
     if (!isFinite(time) || time < 1) return;
     const duration = this.video.duration;
@@ -213,7 +225,7 @@ export class PlayerService {
   // Restore a saved playback position when appropriate.
   restorePosition() {
     const item = this.items[this.currentIndex];
-    if (!item || (item.type !== 'video' && item.type !== 'audio')) return;
+    if (!item || item.isDefault || (item.type !== 'video' && item.type !== 'audio')) return;
     const saved = readSavedPositions()[itemKey(item)];
     if (!isFinite(saved) || saved < RESUME_MIN_SECONDS) return;
     const duration = this.video.duration;
