@@ -64,13 +64,11 @@ npm run lint         # Lint JS (src/js, tests)
 npm run lint:css     # Lint CSS (src/css)
 npm run format       # Format code with Prettier
 npm run format:check # Check formatting
-npm run build        # Build standalone app.html
 ```
 
 Notes:
 - Use **npm** scripts (no `npx` required).
 - If you change source files, run the relevant checks before opening a PR.
-- If you change the build/output behavior, also run `npm run build`.
 
 ## Project structure (quick map)
 

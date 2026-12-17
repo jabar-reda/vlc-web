@@ -65,17 +65,6 @@ Then open `http://localhost:8000/`.
 
 > Any simple static HTTP server works. Use the command that fits your environment.
 
-### Run as a standalone file (build)
-
-To generate a single-file version that can be opened directly:
-
-```bash
-npm install
-npm run build
-```
-
-This creates `app.html` in the project root (JS/CSS inlined; assets are still referenced from `./assets/`).
-
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -109,7 +98,7 @@ The file picker and drop zone accept files by extension. Actual playback depends
 
 ### Requirements
 
-- Node.js (for dev tools: tests/lint/format/build)
+- Node.js (for dev tools: tests/lint/format)
 - npm (this project uses npm scripts; no `npx` needed)
 
 ### Install
@@ -126,7 +115,6 @@ npm run lint        # ESLint on src/js and tests
 npm run lint:css    # Stylelint on src/css
 npm run format      # Prettier --write
 npm run format:check
-npm run build       # Build standalone app.html
 ```
 
 ## Project structure
@@ -134,12 +122,10 @@ npm run build       # Build standalone app.html
 ```text
 vlc-web/
 ├── index.html                 # Source page (loads ES modules)
-├── app.html                   # Generated standalone build (npm run build)
 ├── src/
 │   ├── js/                    # App logic (entry: main.js)
 │   └── css/                   # Styles (entry: main.css)
 ├── tests/                     # Node built-in tests (*.test.mjs)
-├── scripts/build.mjs          # Build script (esbuild -> app.html)
 ├── assets/                    # Icons and images
 └── package.json               # npm scripts and devDependencies
 ```

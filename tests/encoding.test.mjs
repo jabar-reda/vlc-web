@@ -28,7 +28,7 @@ test('AGENT.md is valid UTF-8 and keeps Arabic guidance intact', () => {
 });
 
 test('README and HTML entry files are valid UTF-8 without replacement chars', () => {
-  for (const filePath of ['README.md', 'index.html', 'app.html']) {
+  for (const filePath of ['README.md', 'index.html']) {
     const content = readUtf8Strict(filePath);
     assert.doesNotMatch(content, /\uFFFD/, `${filePath} contains Unicode replacement characters`);
   }

@@ -4,7 +4,6 @@
 
 - **VLC Web**: مشغّل وسائط ويب بسيط (أسود/أبيض) مستوحى من VLC، يعمل كصفحة ثابتة (GitHub Pages).
 - المشروع يعمل بدون خطوة بناء للتشغيل: `index.html` يحمّل `src/js/main.js` كوحدة ES module، و`main.js` هو نقطة التجميع (composition root) التي تربط الخدمات وDOM والأحداث.
-- يوجد أمر بناء اختياري (`npm run build`) يولّد `app.html` كملف مستقل (JS/CSS مضمّنان) يمكن فتحه مباشرة عبر `file://`.
 - هيكل المصدر: `src/js/` (منطق ووحدات JS)، `src/css/` (نقطة الدخول `main.css` وتفرعات `base/`, `design-system/`, `layout/`, `components/`, `utilities/`)، `tests/` (اختبارات Node المدمجة)، `assets/` (أيقونات وصور).
 
 ## قواعد العمل في هذا المشروع
@@ -36,7 +35,6 @@ npm run lint         # ESLint على src/js وtests
 npm run lint:css     # Stylelint على src/css
 npm run format       # Prettier --write على src وtests وملفات js/json في الجذر
 npm run format:check
-npm run build        # توليد app.html المستقل (فتح مباشر عبر file://)
 ```
 
 ## أدوات الفحص والتهيئة
@@ -48,5 +46,4 @@ npm run build        # توليد app.html المستقل (فتح مباشر ع�
 ## ملاحظات التحقق
 
 - شغّل الفحوصات المناسبة بعد أي تغيير في الكود (`npm run lint` و/أو `npm run lint:css` و`npm run format:check` و`npm test`).
-- عند تعديل المصدر، يمكن إعادة بناء `app.html` بالأمر `npm run build` للتأكد من تطابق الملف المستقل مع المصدر.
 - للتشغيل المحلي (من طرف المستخدم): تشغيل خادم HTTP بسيط من جذر المشروع ثم فتح `http://localhost:8000/`. لا تفتح `index.html` مباشرة عبر `file://` لأن ES modules تتطلب HTTP.
