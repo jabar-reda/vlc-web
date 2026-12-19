@@ -109,7 +109,7 @@
   <div id="app">
     <header class="app-header">
       <div class="logo">
-        <span class="mark"><img src="./assets/vlc512x512.png" alt=""></span>
+        <span class="mark"><img src="./assets/vlc512x512.png" alt="" width="512" height="512"></span>
         <span class="wordmark">VLC&nbsp;WEB</span>
       </div>
       <div class="actions">
@@ -174,7 +174,7 @@
               <span></span>
             </div>
           </div>
-          <div id="status" class="status" role="alert" hidden>
+          <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true" hidden>
             <p class="status-title" id="statusTitle"></p>
             <p class="status-detail" id="statusDetail"></p>
             <div class="status-actions">
@@ -236,7 +236,7 @@
         </div>
       </section>
 
-      <aside id="playlistPanel">
+      <aside id="playlistPanel" aria-label="Playlist">
         <header class="playlist-header">
           <span class="playlist-title">Playlist <b id="count">0</b></span>
           <button id="clearAll" title="Clear playlist" aria-label="Clear playlist">

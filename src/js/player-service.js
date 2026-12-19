@@ -4,6 +4,7 @@ import { isSupportedSource, srtToVtt, entryName, readM3U, readPLS } from './play
 import { itemKey, readSavedPositions, savePosition, removeSavedPosition } from './storage.js';
 
 const noop = () => {};
+const RESTORE_VOLUME = 0.5;
 
 // Manages playlist state, media loading, and playback behavior.
 export class PlayerService {
@@ -310,6 +311,10 @@ export class PlayerService {
 
   // Toggle mute.
   toggleMute() {
+    if (this.video.volume === 0) {
+      this.setVolume(RESTORE_VOLUME);
+      return;
+    }
     this.video.muted = !this.video.muted;
   }
 

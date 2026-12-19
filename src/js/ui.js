@@ -71,6 +71,7 @@ export function setNowPlaying(item) {
 
 let statusHideTimer = 0;
 let statusDismissTimer = 0;
+let statusReturnFocus = null;
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,6 +92,14 @@ function finishStatusHide() {
   elements.status.hidden = true;
   elements.status.classList.remove('is-visible');
   elements.statusAction.onclick = null;
+  if (statusReturnFocus) {
+    const target =
+      statusReturnFocus !== document.body && document.contains(statusReturnFocus)
+        ? statusReturnFocus
+        : elements.openBtn;
+    target.focus();
+    statusReturnFocus = null;
+  }
 }
 
 // Show a status/error message with an optional action button.
@@ -103,14 +112,22 @@ export function showStatus({
   duration = 0,
 }) {
   clearStatusTimers();
+  const isBlocking = tone === 'error';
+  const hasAction = Boolean(actionLabel && onAction);
+  elements.status.setAttribute('role', isBlocking ? 'alert' : 'status');
+  elements.status.setAttribute('aria-live', isBlocking ? 'assertive' : 'polite');
+  elements.status.setAttribute('aria-atomic', 'true');
+  if (isBlocking && !statusReturnFocus) {
+    statusReturnFocus = document.activeElement;
+  }
   elements.status.hidden = false;
   elements.status.dataset.tone = tone;
   elements.statusTitle.textContent = title;
   elements.statusDetail.textContent = detail;
   elements.statusDetail.hidden = !detail;
-  elements.statusAction.hidden = !actionLabel;
+  elements.statusAction.hidden = !hasAction;
   elements.statusAction.textContent = actionLabel;
-  elements.statusAction.onclick = actionLabel && onAction ? onAction : null;
+  elements.statusAction.onclick = hasAction ? onAction : null;
 
   // Make the transition visible even when status was previously hidden.
   elements.status.classList.remove('is-visible');
@@ -120,6 +137,10 @@ export function showStatus({
     window.requestAnimationFrame(() => {
       elements.status.classList.add('is-visible');
     });
+  }
+
+  if (isBlocking) {
+    (hasAction ? elements.statusAction : elements.statusDismiss).focus();
   }
 
   if (duration > 0 && tone === 'notice') {
@@ -182,6 +203,9 @@ export function updateMuteState(playerService) {
   const muted = playerService.getIsMuted();
   elements.volumeBtn.classList.toggle('is-muted', muted);
   elements.volumeBar.classList.toggle('is-muted', muted);
+  const label = muted ? 'Unmute' : 'Mute';
+  elements.volumeBtn.setAttribute('aria-label', label);
+  elements.volumeBtn.title = `${label} (M)`;
 }
 
 // Sync control availability based on the current playlist/item.
