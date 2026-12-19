@@ -7,3 +7,9 @@ apk/www/
 apk/android/
 *.keystore
 keystore.b64.txt
+
+# Generated knowledge-graph outputs
+graphify-out/
+
+# Ignore this file itself (untracked copies)
+.gitignore
