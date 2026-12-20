@@ -101,7 +101,8 @@ export class DragDropService {
     const count = this.getFileCount(event);
     if (count > 0) {
       this.dropzone.dataset.dragCount = String(count);
-      this.dropzone.dataset.dragLabel = count === 1 ? 'Drop 1 file to play' : `Drop ${count} files to play`;
+      this.dropzone.dataset.dragLabel =
+        count === 1 ? 'Drop 1 file to play' : `Drop ${count} files to play`;
       return;
     }
 
