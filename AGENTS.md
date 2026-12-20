@@ -3,7 +3,7 @@
 ## Project
 - Static VLC-inspired web media player (video/audio/image/text/subtitles/playlists). No runtime dependencies, no build step; deployed as a static site (GitHub Pages).
 - Source entrypoints: `index.html` loads `src/css/main.css` and `src/js/main.js` (ES module). Opening `index.html` via `file://` will not work (ES modules require HTTP).
-- `src/js/main.js` is the composition root (wires DOM + services + events). Core services: `player-service.js` (playback/playlist state), `ui.js` (DOM refs/rendering), `drag-drop-service.js`, `keyboard-service.js`, `hud.js`. Pure helpers: `constants.js`, `utils.js`, `playlist.js`, `storage.js`.
+- `src/js/main.js` is the composition root (wires DOM + services + events). Core services: `player-service.js` (playback/playlist state), `ui.js` (DOM refs/rendering), `drag-drop-service.js`, `keyboard-service.js`, `hud.js`. Pure helpers: `constants.js`, `utils.js`, `playlist.js`, `storage.js`, `text-highlight.js`.
 - CSS entry: `src/css/main.css` (imports `base/`, `design-system/`, `layout/`, `components/`, `utilities/`). `src/css/_legacy/style.css` is legacy/unused context; avoid reviving it.
 
 ## Commands (npm only, never `npx`)
@@ -26,4 +26,5 @@ Run from repo root (Windows PowerShell 5.1; do not use `&&` or `||`):
 - Built-in demo items are seeded from `assets/default-demo.mp4`, `assets/default-image.svg`, `assets/default-text.txt` via `DEFAULT_ITEMS` in `src/js/constants.js`.
 - `storage.js` persists volume/positions/speed in `localStorage` keys prefixed `vlcweb.`; saved positions are capped (`MAX_SAVED_POSITIONS`).
 - Remote links/playlists: only `http(s)` sources are accepted for direct URL add / playlist entries; unsupported playlist entries are skipped and reported. Text fetches have a 2 MB limit and 10s timeout (`player-service.js`).
+- Text viewer highlighting lives in `src/js/text-highlight.js` (dedicated module). Known code extensions use vendored highlight.js (`src/vendor/highlight/` loaded from `index.html`); plain/unknown text uses a safe escaped fallback (quotes/brackets + isolated punctuation). Keep third-party libs vendored locally (no npm runtime dep, no build); `/.prettierignore` excludes `src/vendor/`.
 - `AGENT.md` exists as older Arabic project notes; keep `AGENTS.md` as the canonical agent instruction file.
