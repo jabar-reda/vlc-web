@@ -1,7 +1,7 @@
 # VLC Web
 
 A minimalist, black-and-white web media player inspired by VLC.  
-Runs in the browser with vanilla JavaScript (ES modules) and zero runtime dependencies.
+Runs in the browser with vanilla JavaScript (ES modules), no build step, and no npm runtime dependencies.
 
 <p align="center">
   <a href="https://jabar-reda.github.io/vlc-web/">
@@ -29,21 +29,21 @@ VLC Web is a static web app for playing local media files and supported remote l
 
 - **Live demo:** https://jabar-reda.github.io/vlc-web/
 - **Tech:** HTML, CSS, vanilla JavaScript (ES modules)
-- **Runtime dependencies:** none
+- **Runtime dependencies:** no npm runtime dependencies (third-party browser libraries, if any, are vendored locally)
 
 ## Features
 
 | Feature | Details |
 | --- | --- |
 | Media playback | HTML5 playback for common video/audio formats your browser can decode |
-| Image & text viewer | View images and common text/data files in the same player |
+| Image & text viewer | View images and common text/data files in the same player (text/code with syntax highlighting) |
 | Playlists | Open `.m3u` / `.m3u8` / `.pls` files (local and remote `http(s)` entries) |
 | Subtitles | Attach `.vtt` or `.srt` subtitles to the current video (`.srt` is converted in memory) |
 | Drag & drop | Drop files anywhere in the window |
 | Remote links | Add a direct `http(s)` media/text URL from the header link button |
-| Playback controls | Play/pause, stop, previous/next, 10s seek, volume/mute, fullscreen |
+| Playback controls | Play/pause, stop, previous/next, 10s seek, speed, volume/mute, fullscreen |
 | Modes | Shuffle, loop one / loop all |
-| Persistence | Remembers volume and playback position per item |
+| Persistence | Remembers volume, playback speed, and playback position per item |
 
 ## Quick start
 
@@ -136,7 +136,7 @@ vlc-web/
 - `src/js/player-service.js` manages playback/playlist state.
 - `src/js/ui.js` handles DOM references and rendering.
 - `src/js/drag-drop-service.js` and `src/js/keyboard-service.js` handle input.
-- Pure helpers live in `constants.js`, `utils.js`, `playlist.js`, and `storage.js`.
+- Pure helpers live in `constants.js`, `utils.js`, `playlist.js`, `storage.js`, and `text-highlight.js` (syntax highlighting for the text viewer).
 
 ## Contributing
 
