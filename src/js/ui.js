@@ -6,6 +6,7 @@ export const appEl = document.getElementById('app');
 
 // Cached DOM references used by the UI and composition root.
 export const elements = {
+  stage: document.querySelector('.stage'),
   video: document.getElementById('video'),
   imageView: document.getElementById('imageView'),
   textView: document.getElementById('textView'),
@@ -49,6 +50,11 @@ export const elements = {
   fileInput: document.getElementById('fileInput'),
   clearAll: document.getElementById('clearAll'),
   count: document.getElementById('count'),
+  controls: document.getElementById('controls'),
+  textStatusBar: document.getElementById('textStatusBar'),
+  textStatusType: document.getElementById('textStatusType'),
+  textStatusName: document.getElementById('textStatusName'),
+  textStatusMeta: document.getElementById('textStatusMeta'),
 };
 
 // Collapse/expand the playlist rail (mobile layout).
@@ -81,6 +87,41 @@ export function setNowPlaying(item) {
   typeSpan.textContent = typeLabel(item.type);
   elements.nowPlaying.appendChild(typeSpan);
   elements.nowPlaying.appendChild(document.createTextNode(` \u2013 ${item.name}`));
+}
+
+// Switch bottom bar mode: full controls for media, compact controls for image, thin status bar for text.
+export function syncViewMode(item) {
+  const type = item && item.type ? item.type : 'empty';
+  const view =
+    type === 'text'
+      ? 'text'
+      : type === 'image'
+        ? 'image'
+        : type === 'video' || type === 'audio'
+          ? 'media'
+          : 'empty';
+  const isText = view === 'text';
+
+  elements.stage.dataset.view = view;
+  elements.controls.hidden = isText;
+  elements.textStatusBar.hidden = !isText;
+
+  if (isText) {
+    elements.textStatusType.textContent = typeLabel(item.type);
+    elements.textStatusName.textContent = item.name;
+    elements.textStatusName.title = item.name;
+    elements.textStatusMeta.textContent = 'Loading…';
+  } else {
+    elements.textStatusType.textContent = 'TEXT';
+    elements.textStatusName.textContent = '';
+    elements.textStatusName.removeAttribute('title');
+    elements.textStatusMeta.textContent = '—';
+  }
+}
+
+// Update the thin text status bar metadata (e.g. "120 lines  4.2 KB").
+export function setTextStatusMeta(meta) {
+  elements.textStatusMeta.textContent = meta || '—';
 }
 
 let statusHideTimer = 0;

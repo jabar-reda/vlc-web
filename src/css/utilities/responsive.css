@@ -32,7 +32,8 @@
     padding-inline: 0.8rem;
   }
 
-  #controls {
+  #controls,
+  .text-status-bar {
     padding-inline: 0.8rem;
   }
 

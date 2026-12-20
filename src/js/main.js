@@ -19,6 +19,8 @@ import {
   renderPlaylist,
   setSpeedMenuOpen,
   closeSpeedMenu,
+  syncViewMode,
+  setTextStatusMeta,
 } from './ui.js';
 
 // Shared UI state that is read by services during media updates.
@@ -49,6 +51,8 @@ const playerService = new PlayerService(
     onHideStatus: hideStatus,
     onDurationSync: syncDurationUI,
     onTransportSync: () => syncTransportUI(playerService),
+    onViewMode: syncViewMode,
+    onTextMeta: setTextStatusMeta,
   },
 );
 
@@ -317,4 +321,5 @@ window.addEventListener('beforeunload', () => {
 });
 
 // Initial UI sync.
+syncViewMode(null);
 syncTransportUI(playerService);

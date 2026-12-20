@@ -6,7 +6,7 @@ import {
   RESUME_END_MARGIN,
   RESUME_MIN_SECONDS,
 } from './constants.js';
-import { classify, isSupportedUrlName } from './utils.js';
+import { classify, isSupportedUrlName, formatBytes } from './utils.js';
 import { isSupportedSource, srtToVtt, entryName, readM3U, readPLS } from './playlist.js';
 import { itemKey, readSavedPositions, savePosition, removeSavedPosition } from './storage.js';
 
@@ -37,6 +37,8 @@ export class PlayerService {
       onHideStatus: callbacks.onHideStatus || noop,
       onDurationSync: callbacks.onDurationSync || noop,
       onTransportSync: callbacks.onTransportSync || noop,
+      onViewMode: callbacks.onViewMode || noop,
+      onTextMeta: callbacks.onTextMeta || noop,
     };
 
     // DOM elements used by the service.
@@ -82,6 +84,7 @@ export class PlayerService {
     this.clearSubtitle();
     this.callbacks.onHideStatus();
     this.hideAllMedia();
+    this.callbacks.onViewMode(item);
 
     // Show the appropriate viewer for the item type.
     if (item.type === 'video' || item.type === 'audio') {
@@ -490,6 +493,7 @@ export class PlayerService {
     if (this.items.length === 0) {
       this.currentIndex = -1;
       this.callbacks.onNowPlaying(null);
+      this.callbacks.onViewMode(null);
       this.unload();
       this.hideAllMedia();
       this.resetSeekUI();
@@ -522,6 +526,7 @@ export class PlayerService {
     this.items = [];
     this.currentIndex = -1;
     this.callbacks.onNowPlaying(null);
+    this.callbacks.onViewMode(null);
     this.unload();
     this.hideAllMedia();
     this.resetSeekUI();
@@ -542,6 +547,7 @@ export class PlayerService {
   async loadTextFile(item) {
     const MAX_TEXT_BYTES = 2 * 1024 * 1024; // 2 MB safety limit
     this.textView.textContent = 'Loading…';
+    this.callbacks.onTextMeta('Loading…');
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 10000) : null;
 
@@ -562,9 +568,23 @@ export class PlayerService {
         throw new Error('File is too large to display as text');
       }
 
+      if (this.items[this.currentIndex] !== item) return;
       this.textView.textContent = text;
+
+      const lines = text === '' ? 0 : text.split(/\r?\n/).length;
+      const size =
+        item.file && typeof item.file.size === 'number'
+          ? item.file.size
+          : contentLength && Number.isFinite(Number(contentLength))
+            ? Number(contentLength)
+            : new Blob([text]).size;
+      const lineLabel = lines === 1 ? '1 line' : `${lines} lines`;
+      const sizeLabel = formatBytes(size);
+      this.callbacks.onTextMeta(sizeLabel ? `${lineLabel}  ${sizeLabel}` : lineLabel);
     } catch (e) {
+      if (this.items[this.currentIndex] !== item) return;
       this.textView.textContent = `Could not read file: ${item.name}`;
+      this.callbacks.onTextMeta('—');
       const detail =
         e && e.name === 'AbortError'
           ? 'The request timed out.'
