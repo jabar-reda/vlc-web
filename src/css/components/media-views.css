@@ -26,6 +26,22 @@
   user-select: text;
 }
 
+#textView .hljs {
+  background: transparent;
+}
+
+#textView .tok-string {
+  color: #a8d8a0;
+}
+
+#textView .tok-bracket {
+  color: #f0b36a;
+}
+
+#textView .tok-punct {
+  color: #7dcfff;
+}
+
 #audioView {
   position: absolute;
   inset: 0;

@@ -7,6 +7,7 @@ import {
   RESUME_MIN_SECONDS,
 } from './constants.js';
 import { classify, isSupportedUrlName, formatBytes } from './utils.js';
+import { highlightText } from './text-highlight.js';
 import { isSupportedSource, srtToVtt, entryName, readM3U, readPLS } from './playlist.js';
 import { itemKey, readSavedPositions, savePosition, removeSavedPosition } from './storage.js';
 
@@ -569,7 +570,7 @@ export class PlayerService {
       }
 
       if (this.items[this.currentIndex] !== item) return;
-      this.textView.textContent = text;
+      this.textView.innerHTML = highlightText(text, item.name);
 
       const lines = text === '' ? 0 : text.split(/\r?\n/).length;
       const size =
