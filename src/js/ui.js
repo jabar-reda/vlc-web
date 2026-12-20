@@ -1,5 +1,5 @@
 import { LOOP_LABELS, RAIL_MEDIA_QUERY } from './constants.js';
-import { shortName, typeLabel, formatTime } from './utils.js';
+import { shortName, typeLabel, formatTime, formatPlaybackRate } from './utils.js';
 
 // Root app element (used for CSS state classes like rail-collapsed/is-dragging).
 export const appEl = document.getElementById('app');
@@ -35,6 +35,9 @@ export const elements = {
   fullscreenBtn: document.getElementById('fullscreenBtn'),
   shuffleBtn: document.getElementById('shuffleBtn'),
   loopBtn: document.getElementById('loopBtn'),
+  speedBtn: document.getElementById('speedBtn'),
+  speedMenu: document.getElementById('speedMenu'),
+  speedOptions: Array.from(document.querySelectorAll('.speed-option')),
   volumeBar: document.getElementById('volumeBar'),
   volumeBtn: document.getElementById('volumeBtn'),
   railToggle: document.getElementById('railToggle'),
@@ -52,6 +55,17 @@ export const elements = {
 export function setRailCollapsed(isCollapsed) {
   appEl.classList.toggle('rail-collapsed', isCollapsed);
   elements.railToggle.setAttribute('aria-expanded', String(!isCollapsed));
+}
+
+// Open/close the playback speed menu.
+export function setSpeedMenuOpen(isOpen) {
+  if (elements.speedBtn.disabled && isOpen) return;
+  elements.speedMenu.hidden = !isOpen;
+  elements.speedBtn.setAttribute('aria-expanded', String(isOpen));
+}
+
+export function closeSpeedMenu() {
+  setSpeedMenuOpen(false);
 }
 
 // Update the "Now playing" label.
@@ -225,6 +239,7 @@ export function syncControlsAvailability(playerService) {
   elements.nextBtn.disabled = !hasMultiple;
   elements.shuffleBtn.disabled = !hasItems;
   elements.loopBtn.disabled = !hasItems;
+  elements.speedBtn.disabled = !isTimeMedia;
   elements.clearAll.disabled = !hasItems;
 }
 
@@ -250,7 +265,22 @@ export function syncTransportUI(playerService) {
   elements.loopBtn.dataset.mode = playerService.loopMode;
   elements.loopBtn.setAttribute('aria-label', LOOP_LABELS[playerService.loopMode]);
   elements.loopBtn.title = LOOP_LABELS[playerService.loopMode];
+
+  const speedLabel = formatPlaybackRate(playerService.getPlaybackRate());
+  elements.speedBtn.textContent = speedLabel;
+  elements.speedBtn.title = `Playback speed ${speedLabel}`;
+  elements.speedBtn.setAttribute('aria-label', `Playback speed ${speedLabel}`);
+  elements.speedOptions.forEach((option) => {
+    const value = Number(option.dataset.speed);
+    const selected = value === playerService.getPlaybackRate();
+    option.classList.toggle('is-selected', selected);
+    option.setAttribute('aria-selected', String(selected));
+  });
+
   syncControlsAvailability(playerService);
+  if (elements.speedBtn.disabled) {
+    closeSpeedMenu();
+  }
 }
 
 // Render the playlist and wire item selection.

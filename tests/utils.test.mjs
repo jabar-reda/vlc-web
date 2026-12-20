@@ -8,6 +8,7 @@ import {
   shortName,
   typeLabel,
   formatTime,
+  formatPlaybackRate,
   isSupportedUrlName,
 } from '../src/js/utils.js';
 
@@ -77,4 +78,11 @@ test('isSupportedUrlName accepts known media/text names and rejects unknown exte
   assert.equal(isSupportedUrlName('stream'), false);
   assert.equal(isSupportedUrlName('archive.tar.gz'), false); // last extension not supported
   assert.equal(isSupportedUrlName('video.MKV'), true);
+});
+
+test('formatPlaybackRate formats speeds for UI labels', () => {
+  assert.equal(formatPlaybackRate(1), '1x');
+  assert.equal(formatPlaybackRate(1.5), '1.5x');
+  assert.equal(formatPlaybackRate(0.75), '0.75x');
+  assert.equal(formatPlaybackRate(2), '2x');
 });

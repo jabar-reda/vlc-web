@@ -1,4 +1,11 @@
-import { DEFAULT_ITEMS, LOOP_MODES, RESUME_END_MARGIN, RESUME_MIN_SECONDS } from './constants.js';
+import {
+  DEFAULT_ITEMS,
+  DEFAULT_PLAYBACK_SPEED,
+  LOOP_MODES,
+  PLAYBACK_SPEEDS,
+  RESUME_END_MARGIN,
+  RESUME_MIN_SECONDS,
+} from './constants.js';
 import { classify, isSupportedUrlName } from './utils.js';
 import { isSupportedSource, srtToVtt, entryName, readM3U, readPLS } from './playlist.js';
 import { itemKey, readSavedPositions, savePosition, removeSavedPosition } from './storage.js';
@@ -15,6 +22,7 @@ export class PlayerService {
     this.isPlaying = false;
     this.isShuffled = false;
     this.loopMode = 'off';
+    this.playbackRate = DEFAULT_PLAYBACK_SPEED;
     this.uiState = uiState;
 
     // Subtitle state (object URL + track element).
@@ -85,6 +93,8 @@ export class PlayerService {
         this.video.style.display = 'block';
       }
       this.video.src = item.url;
+      this.video.playbackRate = this.playbackRate;
+      this.video.defaultPlaybackRate = this.playbackRate;
       this.video.load();
       this.video.play().catch(() => {});
     } else if (item.type === 'image') {
@@ -334,6 +344,29 @@ export class PlayerService {
     return this.video.muted || this.video.volume === 0;
   }
 
+  // Return the current playback speed.
+  getPlaybackRate() {
+    return this.playbackRate;
+  }
+
+  // Set playback speed for audio/video.
+  setPlaybackRate(rate) {
+    if (!Number.isFinite(rate) || !PLAYBACK_SPEEDS.includes(rate)) return this.playbackRate;
+    this.playbackRate = rate;
+    this.video.playbackRate = rate;
+    this.video.defaultPlaybackRate = rate;
+    return this.playbackRate;
+  }
+
+  // Cycle playback speed through the supported values.
+  cyclePlaybackRate() {
+    const currentIndex = PLAYBACK_SPEEDS.indexOf(this.playbackRate);
+    const safeIndex =
+      currentIndex === -1 ? PLAYBACK_SPEEDS.indexOf(DEFAULT_PLAYBACK_SPEED) : currentIndex;
+    const nextRate = PLAYBACK_SPEEDS[(safeIndex + 1) % PLAYBACK_SPEEDS.length];
+    return this.setPlaybackRate(nextRate);
+  }
+
   // Add local files (media, playlists, subtitles) to the playlist.
   async addFiles(files) {
     const entries = [];
@@ -383,7 +416,10 @@ export class PlayerService {
     if (skipped > 0) {
       this.callbacks.onStatus({
         tone: 'notice',
-        title: entries.length > 0 ? `Added ${entries.length}, skipped ${skipped}` : 'Some entries were skipped',
+        title:
+          entries.length > 0
+            ? `Added ${entries.length}, skipped ${skipped}`
+            : 'Some entries were skipped',
         detail: `${skipped} ${skipped === 1 ? 'entry was' : 'entries were'} skipped because only http and https links can be played.`,
         duration: 3500,
       });

@@ -1,9 +1,11 @@
 import {
   STORAGE_VOLUME_KEY,
   STORAGE_POSITIONS_KEY,
+  STORAGE_SPEED_KEY,
   MAX_SAVED_POSITIONS,
   RESUME_MIN_SECONDS,
   RESUME_END_MARGIN,
+  PLAYBACK_SPEEDS,
 } from './constants.js';
 
 // Read from localStorage safely (returns null when unavailable).
@@ -91,4 +93,19 @@ export function saveVolume(percent) {
   if (!Number.isFinite(percent)) return;
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   writeStorage(STORAGE_VOLUME_KEY, String(clamped));
+}
+
+// Read saved playback speed, or null when missing/invalid.
+export function readSavedSpeed() {
+  const raw = readStorage(STORAGE_SPEED_KEY);
+  if (raw === null) return null;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || !PLAYBACK_SPEEDS.includes(value)) return null;
+  return value;
+}
+
+// Persist playback speed when it is one of the supported values.
+export function saveSpeed(rate) {
+  if (!Number.isFinite(rate) || !PLAYBACK_SPEEDS.includes(rate)) return;
+  writeStorage(STORAGE_SPEED_KEY, String(rate));
 }

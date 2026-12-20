@@ -1,254 +1,534 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon.ico">
-  <link rel="apple-touch-icon" sizes="512x512" href="./assets/vlc512x512.png">
-  <meta name="theme-color" content="#000000">
-  <title>VLC &ndash; Media Player</title>
-  <link rel="stylesheet" href="./src/css/main.css">
-</head>
-<body>
-  <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
-    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>
-    </symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="14" y="3" width="5" height="18" rx="1"/>
-      <rect x="5" y="3" width="5" height="18" rx="1"/>
-    </symbol>
-    <symbol id="i-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect width="18" height="18" x="3" y="3" rx="2"/>
-    </symbol>
-    <symbol id="i-skip-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/>
-      <path d="M3 20V4"/>
-    </symbol>
-    <symbol id="i-skip-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 4v16"/>
-      <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>
-    </symbol>
-    <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-      <path d="M3 3v5h5"/>
-    </symbol>
-    <symbol id="i-rotate-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-      <path d="M21 3v5h-5"/>
-    </symbol>
-    <symbol id="i-volume-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
-      <path d="M16 9a5 5 0 0 1 0 6"/>
-      <path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>
-    </symbol>
-    <symbol id="i-volume-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
-      <line x1="22" x2="16" y1="9" y2="15"/>
-      <line x1="16" x2="22" y1="9" y2="15"/>
-    </symbol>
-    <symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m18 14 4 4-4 4"/>
-      <path d="m18 2 4 4-4 4"/>
-      <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/>
-      <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/>
-      <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>
-    </symbol>
-    <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m17 2 4 4-4 4"/>
-      <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
-      <path d="m7 22-4-4 4-4"/>
-      <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
-    </symbol>
-    <symbol id="i-repeat-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m17 2 4 4-4 4"/>
-      <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
-      <path d="m7 22-4-4 4-4"/>
-      <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
-      <path d="M11 10h1v4"/>
-    </symbol>
-    <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
-      <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
-      <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
-      <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
-    </symbol>
-    <symbol id="i-minimize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 3v3a2 2 0 0 1-2 2H3"/>
-      <path d="M21 8h-3a2 2 0 0 1-2-2V3"/>
-      <path d="M3 16h3a2 2 0 0 1 2 2v3"/>
-      <path d="M16 21v-3a2 2 0 0 1 2-2h3"/>
-    </symbol>
-    <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
-    </symbol>
-    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9 18V5l12-2v13"/>
-      <circle cx="6" cy="18" r="3"/>
-      <circle cx="18" cy="16" r="3"/>
-    </symbol>
-    <symbol id="i-panel-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect width="18" height="18" x="3" y="3" rx="2"/>
-      <path d="M15 3v18"/>
-    </symbol>
-    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-    </symbol>
-    <symbol id="i-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10 11v6"/>
-      <path d="M14 11v6"/>
-      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
-      <path d="M3 6h18"/>
-      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-    </symbol>
-  </svg>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="512x512" href="./assets/vlc512x512.png" />
+    <meta name="theme-color" content="#000000" />
+    <title>VLC &ndash; Media Player</title>
+    <link rel="stylesheet" href="./src/css/main.css" />
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+      <symbol
+        id="i-play"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+        />
+      </symbol>
+      <symbol
+        id="i-pause"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="14" y="3" width="5" height="18" rx="1" />
+        <rect x="5" y="3" width="5" height="18" rx="1" />
+      </symbol>
+      <symbol
+        id="i-square"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+      </symbol>
+      <symbol
+        id="i-skip-back"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"
+        />
+        <path d="M3 20V4" />
+      </symbol>
+      <symbol
+        id="i-skip-forward"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 4v16" />
+        <path
+          d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"
+        />
+      </symbol>
+      <symbol
+        id="i-rotate-ccw"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </symbol>
+      <symbol
+        id="i-rotate-cw"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+      </symbol>
+      <symbol
+        id="i-volume-2"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+        />
+        <path d="M16 9a5 5 0 0 1 0 6" />
+        <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+      </symbol>
+      <symbol
+        id="i-volume-x"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+        />
+        <line x1="22" x2="16" y1="9" y2="15" />
+        <line x1="16" x2="22" y1="9" y2="15" />
+      </symbol>
+      <symbol
+        id="i-shuffle"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m18 14 4 4-4 4" />
+        <path d="m18 2 4 4-4 4" />
+        <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />
+        <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+        <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
+      </symbol>
+      <symbol
+        id="i-repeat"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m17 2 4 4-4 4" />
+        <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+        <path d="m7 22-4-4 4-4" />
+        <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+      </symbol>
+      <symbol
+        id="i-repeat-1"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m17 2 4 4-4 4" />
+        <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+        <path d="m7 22-4-4 4-4" />
+        <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+        <path d="M11 10h1v4" />
+      </symbol>
+      <symbol
+        id="i-maximize"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+        <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+        <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+        <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+      </symbol>
+      <symbol
+        id="i-minimize"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+        <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+        <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+        <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+      </symbol>
+      <symbol
+        id="i-folder-open"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"
+        />
+      </symbol>
+      <symbol
+        id="i-music"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
+      </symbol>
+      <symbol
+        id="i-panel-right"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M15 3v18" />
+      </symbol>
+      <symbol
+        id="i-link"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      </symbol>
+      <symbol
+        id="i-trash-2"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M10 11v6" />
+        <path d="M14 11v6" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+        <path d="M3 6h18" />
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      </symbol>
+    </svg>
 
-  <div id="app">
-    <header class="app-header">
-      <div class="logo">
-        <span class="mark"><img src="./assets/vlc512x512.png" alt="" width="512" height="512"></span>
-        <span class="wordmark">VLC&nbsp;WEB</span>
-      </div>
-      <div class="actions">
-        <button id="railToggle" class="rail-toggle" title="Playlist" aria-label="Playlist" aria-expanded="true" aria-controls="playlistPanel">
-          <svg class="ico" aria-hidden="true"><use href="#i-panel-right"/></svg>
-        </button>
-        <button id="openBtn" class="primary">
-          <svg class="ico" aria-hidden="true"><use href="#i-folder-open"/></svg>
-          <span class="btn-text">Open files</span>
-        </button>
-        <button id="addLinkBtn" title="Add link" aria-label="Add link" aria-expanded="false" aria-controls="linkForm">
-          <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>
-          <span class="btn-text">Add link</span>
-        </button>
-        <button id="fullscreenBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen">
-          <svg class="ico ico-max" aria-hidden="true"><use href="#i-maximize"/></svg>
-          <svg class="ico ico-min" aria-hidden="true"><use href="#i-minimize"/></svg>
-          <span class="btn-text">Fullscreen</span>
-        </button>
-        <input type="file" id="fileInput" multiple hidden>
-      </div>
-    </header>
-
-    <form id="linkForm" class="link-form" novalidate hidden>
-      <input id="linkInput" type="url" inputmode="url" placeholder="https://example.com/video.mp4" aria-label="Media link" aria-describedby="linkError" autocomplete="off" spellcheck="false">
-      <button type="submit" class="link-submit">Add</button>
-      <p class="link-error" id="linkError" role="status" aria-live="polite" aria-atomic="true" hidden></p>
-    </form>
-
-    <main>
-      <section class="stage">
-        <div id="dropzone">
-          <div class="placeholder">
-            <div class="drop-body">
-              <p class="drop-title">VLC / WEB</p>
-              <p class="drop-copy">Drop files here, or use <span class="hint-label">Open files</span></p>
-              <ul class="formats">
-                <li>Video</li>
-                <li>Audio</li>
-                <li>Image</li>
-                <li>Text</li>
-                <li>Subtitles</li>
-                <li>Playlists</li>
-              </ul>
-            </div>
-          </div>
-          <video id="video" playsinline controlslist="nodownload nofullscreen"></video>
-          <img id="imageView" alt="">
-          <pre id="textView"></pre>
-          <div id="audioView">
-            <div class="audio-cover">
-              <svg class="ico" aria-hidden="true"><use href="#i-music"/></svg>
-            </div>
-            <p class="audio-kicker">Audio</p>
-            <p class="audio-title" id="audioTitle"></p>
-            <div class="audio-meter" aria-hidden="true">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-          </div>
-          <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true" hidden>
-            <p class="status-title" id="statusTitle"></p>
-            <p class="status-detail" id="statusDetail"></p>
-            <div class="status-actions">
-              <button type="button" class="status-action" id="statusAction" hidden></button>
-              <button type="button" class="status-dismiss" id="statusDismiss" aria-label="Dismiss message">Dismiss</button>
-            </div>
-          </div>
-          <div id="hud" class="hud" role="status" aria-live="polite" aria-atomic="true" hidden>
-            <p class="hud-label" id="hudLabel"></p>
-            <p class="hud-value" id="hudValue" hidden></p>
-          </div>
+    <div id="app">
+      <header class="app-header">
+        <div class="logo">
+          <span class="mark"
+            ><img src="./assets/vlc512x512.png" alt="" width="512" height="512"
+          /></span>
+          <span class="wordmark">VLC&nbsp;WEB</span>
         </div>
-        <div id="controls">
-          <p id="nowPlaying" class="now-playing" role="status" aria-live="polite">No file loaded</p>
-          <div class="seekRow">
-            <span class="time time-current" id="currentTime">00:00</span>
-            <input type="range" id="seekbar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
-            <span class="time time-total" id="totalTime">00:00</span>
-          </div>
-          <div class="buttons">
-            <div class="transport">
-              <button id="prevBtn" title="Previous (P)" aria-label="Previous">
-                <svg class="ico" aria-hidden="true"><use href="#i-skip-back"/></svg>
-              </button>
-              <button id="rewindBtn" title="Rewind 10s" aria-label="Rewind 10 seconds">
-                <svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>
-              </button>
-              <button id="playBtn" title="Play / Pause (Space)" aria-label="Play or pause" aria-pressed="false">
-                <svg class="ico ico-play" aria-hidden="true"><use href="#i-play"/></svg>
-                <svg class="ico ico-pause" aria-hidden="true"><use href="#i-pause"/></svg>
-              </button>
-              <button id="stopBtn" title="Stop (S)" aria-label="Stop">
-                <svg class="ico" aria-hidden="true"><use href="#i-square"/></svg>
-              </button>
-              <button id="forwardBtn" title="Forward 10s" aria-label="Forward 10 seconds">
-                <svg class="ico" aria-hidden="true"><use href="#i-rotate-cw"/></svg>
-              </button>
-              <button id="nextBtn" title="Next (N)" aria-label="Next">
-                <svg class="ico" aria-hidden="true"><use href="#i-skip-forward"/></svg>
-              </button>
-            </div>
-            <div class="modes">
-              <button id="shuffleBtn" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
-                <svg class="ico" aria-hidden="true"><use href="#i-shuffle"/></svg>
-              </button>
-              <button id="loopBtn" title="Loop off" aria-label="Loop off" aria-pressed="false" data-mode="off">
-                <svg class="ico ico-loop" aria-hidden="true"><use href="#i-repeat"/></svg>
-                <svg class="ico ico-loop-one" aria-hidden="true"><use href="#i-repeat-1"/></svg>
-              </button>
-            </div>
-            <div class="volume">
-              <button id="volumeBtn" title="Mute (M)" aria-label="Mute">
-                <svg class="ico ico-vol-on" aria-hidden="true"><use href="#i-volume-2"/></svg>
-                <svg class="ico ico-vol-off" aria-hidden="true"><use href="#i-volume-x"/></svg>
-              </button>
-              <input type="range" id="volumeBar" min="0" max="100" value="100" aria-label="Volume">
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <aside id="playlistPanel" aria-label="Playlist">
-        <header class="playlist-header">
-          <span class="playlist-title">Playlist <b id="count">0</b></span>
-          <button id="clearAll" title="Clear playlist" aria-label="Clear playlist">
-            <svg class="ico" aria-hidden="true"><use href="#i-trash-2"/></svg>
-            <span class="btn-text">Clear</span>
+        <div class="actions">
+          <button
+            id="railToggle"
+            class="rail-toggle"
+            title="Playlist"
+            aria-label="Playlist"
+            aria-expanded="true"
+            aria-controls="playlistPanel"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#i-panel-right" /></svg>
           </button>
-        </header>
-        <ul id="playlist"></ul>
-      </aside>
-    </main>
-  </div>
+          <button id="openBtn" class="primary">
+            <svg class="ico" aria-hidden="true"><use href="#i-folder-open" /></svg>
+            <span class="btn-text">Open files</span>
+          </button>
+          <button
+            id="addLinkBtn"
+            title="Add link"
+            aria-label="Add link"
+            aria-expanded="false"
+            aria-controls="linkForm"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#i-link" /></svg>
+            <span class="btn-text">Add link</span>
+          </button>
+          <button id="fullscreenBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+            <svg class="ico ico-max" aria-hidden="true"><use href="#i-maximize" /></svg>
+            <svg class="ico ico-min" aria-hidden="true"><use href="#i-minimize" /></svg>
+            <span class="btn-text">Fullscreen</span>
+          </button>
+          <input type="file" id="fileInput" multiple hidden />
+        </div>
+      </header>
 
-  <script type="module" src="./src/js/main.js"></script>
-</body>
+      <form id="linkForm" class="link-form" novalidate hidden>
+        <input
+          id="linkInput"
+          type="url"
+          inputmode="url"
+          placeholder="https://example.com/video.mp4"
+          aria-label="Media link"
+          aria-describedby="linkError"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="submit" class="link-submit">Add</button>
+        <p
+          class="link-error"
+          id="linkError"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          hidden
+        ></p>
+      </form>
+
+      <main>
+        <section class="stage">
+          <div id="dropzone">
+            <div class="placeholder">
+              <div class="drop-body">
+                <p class="drop-title">VLC / WEB</p>
+                <p class="drop-copy">
+                  Drop files here, or use <span class="hint-label">Open files</span>
+                </p>
+                <ul class="formats">
+                  <li>Video</li>
+                  <li>Audio</li>
+                  <li>Image</li>
+                  <li>Text</li>
+                  <li>Subtitles</li>
+                  <li>Playlists</li>
+                </ul>
+              </div>
+            </div>
+            <video id="video" playsinline controlslist="nodownload nofullscreen"></video>
+            <img id="imageView" alt="" />
+            <pre id="textView"></pre>
+            <div id="audioView">
+              <div class="audio-cover">
+                <svg class="ico" aria-hidden="true"><use href="#i-music" /></svg>
+              </div>
+              <p class="audio-kicker">Audio</p>
+              <p class="audio-title" id="audioTitle"></p>
+              <div class="audio-meter" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+            <div
+              id="status"
+              class="status"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              hidden
+            >
+              <p class="status-title" id="statusTitle"></p>
+              <p class="status-detail" id="statusDetail"></p>
+              <div class="status-actions">
+                <button type="button" class="status-action" id="statusAction" hidden></button>
+                <button
+                  type="button"
+                  class="status-dismiss"
+                  id="statusDismiss"
+                  aria-label="Dismiss message"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+            <div id="hud" class="hud" role="status" aria-live="polite" aria-atomic="true" hidden>
+              <p class="hud-label" id="hudLabel"></p>
+              <p class="hud-value" id="hudValue" hidden></p>
+            </div>
+          </div>
+          <div id="controls">
+            <p id="nowPlaying" class="now-playing" role="status" aria-live="polite">
+              No file loaded
+            </p>
+            <div class="seekRow">
+              <span class="time time-current" id="currentTime">00:00</span>
+              <input
+                type="range"
+                id="seekbar"
+                min="0"
+                max="100"
+                value="0"
+                step="0.1"
+                aria-label="Seek"
+              />
+              <span class="time time-total" id="totalTime">00:00</span>
+            </div>
+            <div class="buttons">
+              <div class="transport">
+                <button id="prevBtn" title="Previous (P)" aria-label="Previous">
+                  <svg class="ico" aria-hidden="true"><use href="#i-skip-back" /></svg>
+                </button>
+                <button id="rewindBtn" title="Rewind 10s" aria-label="Rewind 10 seconds">
+                  <svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw" /></svg>
+                </button>
+                <button
+                  id="playBtn"
+                  title="Play / Pause (Space)"
+                  aria-label="Play or pause"
+                  aria-pressed="false"
+                >
+                  <svg class="ico ico-play" aria-hidden="true"><use href="#i-play" /></svg>
+                  <svg class="ico ico-pause" aria-hidden="true"><use href="#i-pause" /></svg>
+                </button>
+                <button id="stopBtn" title="Stop (S)" aria-label="Stop">
+                  <svg class="ico" aria-hidden="true"><use href="#i-square" /></svg>
+                </button>
+                <button id="forwardBtn" title="Forward 10s" aria-label="Forward 10 seconds">
+                  <svg class="ico" aria-hidden="true"><use href="#i-rotate-cw" /></svg>
+                </button>
+                <button id="nextBtn" title="Next (N)" aria-label="Next">
+                  <svg class="ico" aria-hidden="true"><use href="#i-skip-forward" /></svg>
+                </button>
+              </div>
+              <div class="modes">
+                <button id="shuffleBtn" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
+                  <svg class="ico" aria-hidden="true"><use href="#i-shuffle" /></svg>
+                </button>
+                <button
+                  id="loopBtn"
+                  title="Loop off"
+                  aria-label="Loop off"
+                  aria-pressed="false"
+                  data-mode="off"
+                >
+                  <svg class="ico ico-loop" aria-hidden="true"><use href="#i-repeat" /></svg>
+                  <svg class="ico ico-loop-one" aria-hidden="true"><use href="#i-repeat-1" /></svg>
+                </button>
+                <div class="speed-control">
+                  <button
+                    id="speedBtn"
+                    title="Playback speed 1x"
+                    aria-label="Playback speed 1x"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="speedMenu"
+                  >
+                    1x
+                  </button>
+                  <div
+                    id="speedMenu"
+                    class="speed-menu"
+                    role="listbox"
+                    aria-label="Playback speed"
+                    hidden
+                  >
+                    <button type="button" class="speed-option" role="option" data-speed="0.5">
+                      0.5x
+                    </button>
+                    <button type="button" class="speed-option" role="option" data-speed="0.75">
+                      0.75x
+                    </button>
+                    <button type="button" class="speed-option" role="option" data-speed="1">
+                      1x
+                    </button>
+                    <button type="button" class="speed-option" role="option" data-speed="1.25">
+                      1.25x
+                    </button>
+                    <button type="button" class="speed-option" role="option" data-speed="1.5">
+                      1.5x
+                    </button>
+                    <button type="button" class="speed-option" role="option" data-speed="1.75">
+                      1.75x
+                    </button>
+                    <button type="button" class="speed-option" role="option" data-speed="2">
+                      2x
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="volume">
+                <button id="volumeBtn" title="Mute (M)" aria-label="Mute">
+                  <svg class="ico ico-vol-on" aria-hidden="true"><use href="#i-volume-2" /></svg>
+                  <svg class="ico ico-vol-off" aria-hidden="true"><use href="#i-volume-x" /></svg>
+                </button>
+                <input
+                  type="range"
+                  id="volumeBar"
+                  min="0"
+                  max="100"
+                  value="100"
+                  aria-label="Volume"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside id="playlistPanel" aria-label="Playlist">
+          <header class="playlist-header">
+            <span class="playlist-title">Playlist <b id="count">0</b></span>
+            <button id="clearAll" title="Clear playlist" aria-label="Clear playlist">
+              <svg class="ico" aria-hidden="true"><use href="#i-trash-2" /></svg>
+              <span class="btn-text">Clear</span>
+            </button>
+          </header>
+          <ul id="playlist"></ul>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./src/js/main.js"></script>
+  </body>
 </html>

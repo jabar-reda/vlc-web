@@ -57,3 +57,10 @@ export function formatTime(sec) {
   const ss = String(s).padStart(2, '0');
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
+
+// Format playback speed for UI labels (e.g. 1x, 1.5x).
+export function formatPlaybackRate(rate) {
+  if (!Number.isFinite(rate)) return '1x';
+  const label = Number.isInteger(rate) ? String(rate) : String(rate);
+  return `${label}x`;
+}

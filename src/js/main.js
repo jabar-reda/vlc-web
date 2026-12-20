@@ -1,5 +1,5 @@
-import { formatTime } from './utils.js';
-import { readSavedVolume, saveVolume } from './storage.js';
+import { formatTime, formatPlaybackRate } from './utils.js';
+import { readSavedVolume, readSavedSpeed, saveVolume, saveSpeed } from './storage.js';
 import { LOOP_LABELS } from './constants.js';
 import { PlayerService } from './player-service.js';
 import { DragDropService } from './drag-drop-service.js';
@@ -17,6 +17,8 @@ import {
   syncTransportUI,
   updateMuteState,
   renderPlaylist,
+  setSpeedMenuOpen,
+  closeSpeedMenu,
 } from './ui.js';
 
 // Shared UI state that is read by services during media updates.
@@ -54,6 +56,12 @@ const playerService = new PlayerService(
 const savedVolume = readSavedVolume();
 if (savedVolume !== null) {
   playerService.setVolume(savedVolume / 100);
+}
+
+// Restore the saved playback speed (if any).
+const savedSpeed = readSavedSpeed();
+if (savedSpeed !== null) {
+  playerService.setPlaybackRate(savedSpeed);
 }
 
 // Seed the built-in demo items (shown in the playlist only until clicked).
@@ -241,6 +249,59 @@ elements.loopBtn.addEventListener('click', () => {
   playerService.cycleLoop();
   syncTransportUI(playerService);
   showHud('Loop', LOOP_LABELS[playerService.loopMode]);
+});
+
+const speedControl = elements.speedBtn.closest('.speed-control');
+
+elements.speedBtn.addEventListener('click', () => {
+  setSpeedMenuOpen(true);
+});
+
+if (speedControl) {
+  speedControl.addEventListener('pointerenter', () => {
+    setSpeedMenuOpen(true);
+  });
+
+  speedControl.addEventListener('pointerleave', () => {
+    closeSpeedMenu();
+  });
+
+  speedControl.addEventListener('focusin', () => {
+    setSpeedMenuOpen(true);
+  });
+
+  speedControl.addEventListener('focusout', (e) => {
+    const nextTarget = e.relatedTarget;
+    if (nextTarget instanceof Node && speedControl.contains(nextTarget)) return;
+    closeSpeedMenu();
+  });
+}
+
+elements.speedOptions.forEach((option) => {
+  option.addEventListener('click', () => {
+    const rate = Number(option.dataset.speed);
+    const applied = playerService.setPlaybackRate(rate);
+    saveSpeed(applied);
+    syncTransportUI(playerService);
+    closeSpeedMenu();
+    elements.speedBtn.focus();
+    showHud('Speed', formatPlaybackRate(applied));
+  });
+});
+
+document.addEventListener('click', (e) => {
+  if (elements.speedMenu.hidden) return;
+  if (e.target instanceof Node && speedControl?.contains(e.target)) {
+    return;
+  }
+  closeSpeedMenu();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || elements.speedMenu.hidden) return;
+  e.preventDefault();
+  closeSpeedMenu();
+  elements.speedBtn.focus();
 });
 
 // Persist state and release local object URLs on unload.

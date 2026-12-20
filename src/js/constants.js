@@ -34,6 +34,11 @@ export const RAIL_MEDIA_QUERY = '(max-width: 46rem)';
 // localStorage keys.
 export const STORAGE_VOLUME_KEY = 'vlcweb.volume';
 export const STORAGE_POSITIONS_KEY = 'vlcweb.positions';
+export const STORAGE_SPEED_KEY = 'vlcweb.speed';
+
+// Playback speed options and default.
+export const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+export const DEFAULT_PLAYBACK_SPEED = 1;
 
 // Maximum number of saved resume positions.
 export const MAX_SAVED_POSITIONS = 50;

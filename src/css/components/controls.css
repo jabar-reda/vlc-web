@@ -138,7 +138,8 @@
 }
 
 .transport button,
-.modes button,
+.modes > button,
+.speed-control > button,
 .volume button {
   width: 2.375rem;
   height: 2.375rem;
@@ -154,14 +155,16 @@
 }
 
 .transport button:disabled,
-.modes button:disabled {
+.modes > button:disabled,
+.speed-control > button:disabled {
   opacity: 0.35;
   color: #7f7f7f;
 }
 
 @media (hover: hover) {
   .transport button:hover:not(:disabled),
-  .modes button:hover:not(:disabled),
+  .modes > button:hover:not(:disabled),
+  .speed-control > button:hover:not(:disabled),
   .volume button:hover:not(:disabled) {
     background: var(--hover);
     color: var(--ink-strong);
@@ -252,6 +255,64 @@
 
 #loopBtn[data-mode='one'] .ico-loop-one {
   display: block;
+}
+
+.speed-control {
+  position: relative;
+}
+
+#speedBtn {
+  width: auto;
+  min-width: 2.75rem;
+  padding: 0 0.4rem;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.speed-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  min-width: 6.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  z-index: 20;
+}
+
+.speed-menu[hidden] {
+  display: none !important;
+}
+
+.speed-option {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #b0b0b0;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  background: transparent;
+}
+
+.speed-option.is-selected {
+  background: var(--ink);
+  color: #000;
+}
+
+@media (hover: hover) {
+  .speed-option:hover:not(.is-selected) {
+    background: var(--hover);
+    color: var(--ink-strong);
+  }
 }
 
 /* Volume */

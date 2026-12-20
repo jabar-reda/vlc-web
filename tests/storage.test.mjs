@@ -143,3 +143,43 @@ test('savePosition trims oldest entries when max saved positions is exceeded', a
   assert.equal(positions['url:https://example.com/0.mp4'], undefined); // oldest trimmed
   assert.equal(positions['url:https://example.com/50.mp4'].t, 80);
 });
+
+test('readSavedSpeed returns null when missing or invalid', async () => {
+  const { readSavedSpeed } = await loadStorageModule();
+  assert.equal(readSavedSpeed(), null);
+
+  globalThis.localStorage.setItem('vlcweb.speed', 'oops');
+  assert.equal(readSavedSpeed(), null);
+
+  globalThis.localStorage.setItem('vlcweb.speed', '3');
+  assert.equal(readSavedSpeed(), null);
+
+  globalThis.localStorage.setItem('vlcweb.speed', '0');
+  assert.equal(readSavedSpeed(), null);
+});
+
+test('saveSpeed stores supported values and readSavedSpeed returns them', async () => {
+  const { saveSpeed, readSavedSpeed } = await loadStorageModule();
+
+  saveSpeed(1.5);
+  assert.equal(readSavedSpeed(), 1.5);
+
+  saveSpeed(1);
+  assert.equal(readSavedSpeed(), 1);
+
+  saveSpeed(2);
+  assert.equal(readSavedSpeed(), 2);
+});
+
+test('saveSpeed ignores invalid values and keeps existing valid value', async () => {
+  const { saveSpeed, readSavedSpeed } = await loadStorageModule();
+
+  saveSpeed(1.25);
+  saveSpeed(Number.NaN);
+  saveSpeed(Infinity);
+  saveSpeed(3);
+  saveSpeed(-1);
+  saveSpeed(1.2);
+
+  assert.equal(readSavedSpeed(), 1.25);
+});
