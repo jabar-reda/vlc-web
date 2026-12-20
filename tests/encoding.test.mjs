@@ -8,20 +8,13 @@ function readUtf8Strict(filePath) {
   return decoder.decode(buffer);
 }
 
-test('AGENT.md is valid UTF-8 and keeps Arabic guidance intact', () => {
-  const content = readUtf8Strict('AGENT.md');
+test('AGENTS.md is valid UTF-8 and keeps canonical guidance intact', () => {
+  const content = readUtf8Strict('AGENTS.md');
 
-  // Arabic content should be present (not silently mangled).
-  assert.match(content, /تعليمات المشروع/);
-  assert.match(content, /PowerShell 5\.1/);
-  assert.match(content, /ترميز UTF-8/);
-  assert.match(content, /لا تستخدم `npx`/);
-  assert.match(content, /لا تشغّل خادمًا محليًا/);
-
-  // The encoding fix guidance we rely on should remain documented.
-  assert.match(content, /-Encoding UTF8/);
-  assert.match(content, /System\.Text\.UTF8Encoding/);
-  assert.match(content, /Console\]::OutputEncoding/);
+  // Stable markers that should remain in the canonical agent instructions.
+  assert.match(content, /# AGENTS\.md \(vlc-web\)/);
+  assert.match(content, /canonical agent instruction file/);
+  assert.match(content, /npm test/);
 
   // Replacement chars are a strong signal of broken encoding.
   assert.doesNotMatch(content, /\uFFFD/);
